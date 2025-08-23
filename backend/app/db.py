@@ -1,0 +1,52 @@
+"""SQLite persistence layer. Uses stdlib sqlite3 — zero extra dependencies."""
+import sqlite3
+from contextlib import contextmanager
+
+from .config import settings
+
+DB_PATH = settings.database_url.replace("sqlite:///", "")
+
+
+def get_conn():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+@contextmanager
+def db():
+    conn = get_conn()
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def init_db():
+    with db() as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS products (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                url TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                marketplace TEXT NOT NULL,
+                image TEXT DEFAULT '',
+                current_price REAL,
+                min_price REAL,
+                max_price REAL,
+                created_at TEXT DEFAULT (datetime('now')),
+                updated_at TEXT DEFAULT (datetime('now'))
+            );
+
+            CREATE TABLE IF NOT EXISTS price_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+                price REAL NOT NULL,
+                recorded_at TEXT DEFAULT (datetime('now'))
+            );
+            CREATE INDEX IF NOT EXISTS idx_history_product ON price_history(product_id);
+            """
+        )

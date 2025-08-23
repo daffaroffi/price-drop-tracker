@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="popup.css" />
+  <title>PriceDrop Tracker</title>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <h1>PriceDrop Tracker</h1>
+    </div>
+    <span id="backend-status" class="status-chip" title="Backend status">…</span>
+  </header>
+
+  <section id="products" class="products">
+    <div id="empty" class="empty hidden">
+      <p class="empty-title">Belum ada produk yang di-track</p>
+      <p class="empty-sub">Buka halaman produk di Shopee atau TikTok Shop, lalu klik tombol "Track price".</p>
+    </div>
+    <div id="error" class="error hidden">
+      <p id="error-text"></p>
+      <button id="retry-btn" class="retry-btn">Coba lagi</button>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <footer class="app-footer">
+    <button id="refresh-btn" class="ghost-btn">↻ Refresh</button>
+    <button id="open-backend" class="ghost-btn">Buka backend</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

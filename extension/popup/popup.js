@@ -1,0 +1,191 @@
+/**
+ * PriceDrop Tracker — popup logic
+ */
+'use strict';
+
+const $ = (sel) => document.querySelector(sel);
+const listEl = $('#list');
+const emptyEl = $('#empty');
+const errorEl = $('#error');
+const errorText = $('#error-text');
+const statusEl = $('#backend-status');
+
+function send(msg) {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage(msg, (res) => {
+      void chrome.runtime.lastError;
+      resolve(res);
+    });
+  });
+}
+
+function fmtRp(n) {
+  if (n == null) return 'Rp —';
+  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+}
+
+function esc(s) {
+  const div = document.createElement('div');
+  div.textContent = s == null ? '' : String(s);
+  return div.innerHTML;
+}
+
+function drawSparkline(canvas, history) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const prices = history.map((p) => p.price).filter((p) => p != null);
+  if (prices.length < 2) {
+    ctx.fillStyle = '#64748b';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Belum cukup data', w / 2, h / 2 + 3);
+    return;
+  }
+
+  const min = Math.min(...prices), max = Math.max(...prices);
+  const range = max - min || 1;
+  const pad = 6;
+
+  // area gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, 'rgba(16,185,129,.35)');
+  grad.addColorStop(1, 'rgba(16,185,129,0)');
+
+  ctx.beginPath();
+  prices.forEach((p, i) => {
+    const x = pad + (i / (prices.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((p - min) / range) * (h - pad * 2);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  const lastX = pad + (w - pad * 2), lastY = h - pad - ((prices[prices.length - 1] - min) / range) * (h - pad * 2);
+  ctx.lineTo(lastX, h - pad);
+  ctx.lineTo(pad, h - pad);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // line
+  ctx.beginPath();
+  prices.forEach((p, i) => {
+    const x = pad + (i / (prices.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((p - min) / range) * (h - pad * 2);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 1.8;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
+function productCard(p) {
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const dropPct = p.min_price != null && p.current_price != null && p.min_price > 0
+    ? Math.round(((p.current_price - p.min_price) / p.min_price) * 100)
+    : 0;
+  const isDrop = dropPct < 0;
+  const dropLabel = isDrop ? `▼ ${Math.abs(dropPct)}% dari min` : `▲ ${dropPct}% dari min`;
+
+  card.innerHTML = `
+    <div class="card-top">
+      ${p.image ? `<img class="thumb" src="${esc(p.image)}" alt="" />` : `<div class="thumb"></div>`}
+      <div class="card-body">
+        <span class="market ${esc(p.marketplace)}">${esc(p.marketplace)}</span>
+        <div class="card-name">${esc(p.name)}</div>
+        <div class="prices">
+          <span class="now-price">${fmtRp(p.current_price)}</span>
+          <span class="min-price">min ${fmtRp(p.min_price)}</span>
+          <span class="drop-badge ${isDrop ? 'drop' : ''}">${dropLabel}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="mini-btn" data-action="history" data-id="${p.id}">Riwayat harga</button>
+      <button class="mini-btn primary" data-action="affiliate" data-id="${p.id}">Link affiliate</button>
+    </div>
+    <div class="history" id="history-${p.id}">
+      <canvas></canvas>
+      <div class="history-caption"></div>
+    </div>
+  `;
+
+  card.querySelector('[data-action="history"]').addEventListener('click', async (e) => {
+    const box = card.querySelector('.history');
+    box.classList.toggle('open');
+    if (box.classList.contains('open')) {
+      e.target.textContent = 'Memuat…';
+      const res = await send({ type: 'PRODUCT_HISTORY', payload: { id: p.id } });
+      e.target.textContent = 'Riwayat harga';
+      if (res && res.history && res.history.length) {
+        drawSparkline(box.querySelector('canvas'), res.history);
+        const last = res.history[res.history.length - 1];
+        const first = res.history[0];
+        box.querySelector('.history-caption').textContent =
+          `${first.date} → ${last.date} · ${res.history.length} titik harga`;
+      } else {
+        box.querySelector('.history-caption').textContent = 'Belum ada data riwayat';
+      }
+    }
+  });
+
+  card.querySelector('[data-action="affiliate"]').addEventListener('click', async (e) => {
+    e.target.textContent = 'Membuat…';
+    const res = await send({ type: 'GET_AFFILIATE', payload: { id: p.id } });
+    e.target.textContent = 'Link affiliate';
+    if (res && res.link && res.link.url) {
+      await navigator.clipboard.writeText(res.link.url);
+      const old = e.target.textContent;
+      e.target.textContent = '✓ Disalin!';
+      setTimeout(() => { e.target.textContent = old; }, 1500);
+    } else {
+      const old = e.target.textContent;
+      e.target.textContent = 'Gagal';
+      setTimeout(() => { e.target.textContent = old; }, 1500);
+    }
+  });
+
+  return card;
+}
+
+async function loadProducts() {
+  listEl.innerHTML = '<div class="spinner"></div>';
+  errorEl.classList.add('hidden');
+  emptyEl.classList.add('hidden');
+
+  const res = await send({ type: 'LIST_PRODUCTS' });
+  if (!res || res.error) {
+    listEl.innerHTML = '';
+    errorText.textContent = res && res.error
+      ? `Backend tidak merespons: ${res.error.slice(0, 120)}`
+      : 'Gagal terhubung ke backend. Pastikan sudah dijalankan di localhost:8000.';
+    errorEl.classList.remove('hidden');
+    statusEl.textContent = 'offline';
+    statusEl.className = 'status-chip offline';
+    return;
+  }
+
+  statusEl.textContent = 'online';
+  statusEl.className = 'status-chip online';
+
+  const products = res.products || [];
+  listEl.innerHTML = '';
+  if (!products.length) {
+    emptyEl.classList.remove('hidden');
+    return;
+  }
+  products.forEach((p) => listEl.appendChild(productCard(p)));
+}
+
+$('#refresh-btn').addEventListener('click', loadProducts);
+$('#retry-btn').addEventListener('click', loadProducts);
+$('#open-backend').addEventListener('click', () => {
+  chrome.tabs.create({ url: 'http://localhost:8000/docs' });
+});
+
+loadProducts();
