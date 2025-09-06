@@ -6,6 +6,8 @@ from .config import settings
 
 DB_PATH = settings.database_url.replace("sqlite:///", "")
 
+SCHEMA_VERSION = 2
+
 
 def get_conn():
     conn = sqlite3.connect(DB_PATH)
@@ -37,6 +39,7 @@ def init_db():
                 current_price REAL,
                 min_price REAL,
                 max_price REAL,
+                target_price REAL,
                 created_at TEXT DEFAULT (datetime('now')),
                 updated_at TEXT DEFAULT (datetime('now'))
             );
@@ -48,5 +51,13 @@ def init_db():
                 recorded_at TEXT DEFAULT (datetime('now'))
             );
             CREATE INDEX IF NOT EXISTS idx_history_product ON price_history(product_id);
+
+            CREATE TABLE IF NOT EXISTS schema_version (
+                version INTEGER NOT NULL
+            );
             """
         )
+        # Lightweight migration: add target_price if the column is missing
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(products)").fetchall()}
+        if "target_price" not in cols:
+            conn.execute("ALTER TABLE products ADD COLUMN target_price REAL")
