@@ -21,6 +21,8 @@ class ProductOut(BaseModel):
     current_price: Optional[float] = None
     min_price: Optional[float] = None
     max_price: Optional[float] = None
+    target_price: Optional[float] = None
+    target_reached: bool = False
     created_at: str
     updated_at: str
 
@@ -34,3 +36,13 @@ class AffiliateOut(BaseModel):
     url: str
     source: str  # "shopee_api" | "tiktok_api" | "original"
     note: str = ""
+
+
+class TargetIn(BaseModel):
+    target_price: float
+
+
+class TargetOut(BaseModel):
+    id: int
+    target_price: Optional[float]
+    target_reached: bool
