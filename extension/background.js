@@ -64,6 +64,17 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         const link = await api(`/api/products/${msg.payload.id}/affiliate`, { method: 'POST' });
         return { link };
       }
+      case 'SET_TARGET': {
+        const product = await api(`/api/products/${msg.payload.id}/target`, {
+          method: 'PUT',
+          body: JSON.stringify({ target_price: msg.payload.target_price }),
+        });
+        return { product };
+      }
+      case 'CLEAR_TARGET': {
+        const product = await api(`/api/products/${msg.payload.id}/target`, { method: 'DELETE' });
+        return { product };
+      }
       case 'SET_BACKEND': {
         const url = msg.payload && msg.payload.url ? msg.payload.url : DEFAULT_BACKEND;
         await chrome.storage.local.set({ backendUrl: url });
