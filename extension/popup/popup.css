@@ -151,3 +151,31 @@ body {
   border-radius: 50%; animation: spin .8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Target price dialog */
+#target-dialog {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 0;
+  width: 300px;
+  box-shadow: 0 16px 48px rgba(0,0,0,.5);
+}
+#target-dialog::backdrop { background: rgba(2,6,23,.6); }
+.target-form { padding: 18px; }
+.target-form h2 { font-size: 15px; margin-bottom: 6px; }
+.target-hint { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+#target-input {
+  width: 100%; padding: 10px 12px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 14px; margin-bottom: 14px;
+}
+#target-input:focus { outline: none; border-color: var(--blue); }
+.target-actions { display: flex; gap: 8px; }
+.target-badge {
+  display: inline-block; font-size: 11px; font-weight: 800;
+  padding: 2px 7px; border-radius: 6px; margin-left: 6px;
+  background: rgba(56,189,248,.15); color: var(--blue);
+}
+.target-badge.reached { background: rgba(16,185,129,.15); color: var(--green); }
