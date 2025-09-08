@@ -31,6 +31,19 @@
     <button id="open-backend" class="ghost-btn">Buka backend</button>
   </footer>
 
+  <dialog id="target-dialog">
+    <form method="dialog" class="target-form">
+      <h2>Set target harga</h2>
+      <p class="target-hint">Dapatkan notifikasi saat harga turun sampai targetmu.</p>
+      <input id="target-input" type="number" min="1" step="1000" placeholder="Rp 50.000" />
+      <input type="hidden" id="target-product-id" />
+      <div class="target-actions">
+        <button value="cancel" class="mini-btn">Batal</button>
+        <button value="ok" class="mini-btn primary" id="target-save">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="popup.js"></script>
 </body>
 </html>
