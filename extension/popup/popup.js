@@ -92,6 +92,10 @@ function productCard(p) {
   const isDrop = dropPct < 0;
   const dropLabel = isDrop ? `▼ ${Math.abs(dropPct)}% dari min` : `▲ ${dropPct}% dari min`;
 
+  const targetBadge = p.target_price != null
+    ? `<span class="target-badge ${p.target_reached ? 'reached' : ''}">🎯 ${p.target_reached ? 'tercapai' : fmtRp(p.target_price)}</span>`
+    : '';
+
   card.innerHTML = `
     <div class="card-top">
       ${p.image ? `<img class="thumb" src="${esc(p.image)}" alt="" />` : `<div class="thumb"></div>`}
@@ -107,6 +111,7 @@ function productCard(p) {
     </div>
     <div class="card-actions">
       <button class="mini-btn" data-action="history" data-id="${p.id}">Riwayat harga</button>
+      <button class="mini-btn" data-action="target" data-id="${p.id}">${p.target_price != null ? 'Ubah target' : 'Set target'}</button>
       <button class="mini-btn primary" data-action="affiliate" data-id="${p.id}">Link affiliate</button>
     </div>
     <div class="history" id="history-${p.id}">
@@ -114,6 +119,11 @@ function productCard(p) {
       <div class="history-caption"></div>
     </div>
   `;
+
+  if (p.target_price != null) {
+    const nameEl = card.querySelector('.card-name');
+    nameEl.insertAdjacentHTML('beforeend', targetBadge);
+  }
 
   card.querySelector('[data-action="history"]').addEventListener('click', async (e) => {
     const box = card.querySelector('.history');
@@ -132,6 +142,10 @@ function productCard(p) {
         box.querySelector('.history-caption').textContent = 'Belum ada data riwayat';
       }
     }
+  });
+
+  card.querySelector('[data-action="target"]').addEventListener('click', () => {
+    openTargetDialog(p);
   });
 
   card.querySelector('[data-action="affiliate"]').addEventListener('click', async (e) => {
@@ -181,6 +195,34 @@ async function loadProducts() {
   }
   products.forEach((p) => listEl.appendChild(productCard(p)));
 }
+
+// ---- Target price dialog ----
+const targetDialog = $('#target-dialog');
+const targetInput = $('#target-input');
+const targetProductId = $('#target-product-id');
+
+function openTargetDialog(product) {
+  targetProductId.value = product.id;
+  targetInput.value = product.target_price != null ? product.target_price : '';
+  targetDialog.showModal();
+  targetInput.focus();
+  targetInput.select();
+}
+
+$('#target-save').addEventListener('click', async () => {
+  const id = Number(targetProductId.value);
+  const value = Number(targetInput.value);
+  if (!value || value <= 0) {
+    targetInput.style.borderColor = 'var(--red)';
+    return;
+  }
+  targetInput.style.borderColor = '';
+  const res = await send({ type: 'SET_TARGET', payload: { id, target_price: value } });
+  if (res && res.product) {
+    targetDialog.close();
+    loadProducts();
+  }
+});
 
 $('#refresh-btn').addEventListener('click', loadProducts);
 $('#retry-btn').addEventListener('click', loadProducts);
