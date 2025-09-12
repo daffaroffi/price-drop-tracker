@@ -130,6 +130,20 @@ def handle_message(chat_id, text):
             print("Backend unreachable:", e)
             return "Gagal menghapus — backend aktif?"
 
+    if cmd == "/target":
+        m = re.match(r"(\d+)\s+([\d.]+)", arg)
+        if not m:
+            return "Contoh: /target 3 45000"
+        product_id = int(m.group(1))
+        target_price = float(m.group(2).replace(".", ""))
+        data = backend(f"/api/products/{product_id}/target", "PUT", {
+            "target_price": target_price,
+        })
+        if data:
+            reached = "SUDAH TERCAPAI" if data["target_reached"] else "disimpan"
+            return f"Target untuk #{product_id}: {fmt_rp(target_price)} ({reached})."
+        return "Gagal set target — pastikan ID produk benar."
+
     if cmd == "/drop":
         return "Notifikasi harga turun aktif di chat ini (lihat backend .env: TELEGRAM_CHAT_ID)."
 
