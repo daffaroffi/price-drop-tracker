@@ -20,6 +20,12 @@ class Settings:
     tiktok_app_secret: str = field(default_factory=lambda: os.getenv("TIKTOK_APP_SECRET", ""))
     tiktok_shop_id: str = field(default_factory=lambda: os.getenv("TIKTOK_SHOP_ID", ""))
 
+    # Background checker
+    checker_enabled: bool = field(default_factory=lambda: os.getenv("CHECKER_ENABLED", "true").lower() == "true")
+    checker_interval_seconds: int = field(
+        default_factory=lambda: int(os.getenv("CHECKER_INTERVAL_SECONDS", "21600"))
+    )
+
     def __post_init__(self):
         self.drop_threshold_pct = float(self.drop_threshold_pct)
 
