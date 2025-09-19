@@ -4,14 +4,20 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .config import settings
 from .db import init_db
 from .routers import products
+from .services.checker import checker
+from .services.health import health_status
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    if settings.checker_enabled:
+        checker.start()
     yield
+    checker.stop()
 
 
 app = FastAPI(
@@ -30,9 +36,6 @@ app.add_middleware(
 )
 
 
-app.include_router(products.router)
-
-
 @app.get("/")
 def root():
     return {
@@ -43,6 +46,17 @@ def root():
             "GET  /api/products",
             "GET  /api/products/{id}",
             "GET  /api/products/{id}/history",
+            "PUT  /api/products/{id}/target",
+            "DELETE /api/products/{id}/target",
             "POST /api/products/{id}/affiliate",
+            "DELETE /api/products/{id}",
         ],
     }
+
+
+@app.get("/health")
+def health():
+    return health_status()
+
+
+app.include_router(products.router)
