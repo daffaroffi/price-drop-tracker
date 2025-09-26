@@ -48,8 +48,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         return { ok: true, id: product.id, min_price: product.min_price ?? product.current_price };
       }
       case 'IS_TRACKED': {
-        const list = await api('/api/products');
-        const found = list.find((it) => it.url === msg.payload.url);
+        const data = await api('/api/products?page_size=200');
+        const products = data.products || [];
+        const found = products.find((it) => it.url === msg.payload.url);
         return { tracked: Boolean(found) };
       }
       case 'LIST_PRODUCTS': {
