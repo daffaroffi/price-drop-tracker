@@ -1,10 +1,14 @@
-"""Product endpoints: upsert, list, history, target price, affiliate link."""
-from fastapi import APIRouter, HTTPException
+"""Product endpoints: upsert, list, history, target price, export, affiliate."""
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Query, Response
 
 from ..db import db
 from ..models import AffiliateOut, HistoryPoint, ProductIn, ProductOut, TargetIn, TargetOut
 from ..services.affiliate import get_affiliate_url
 from ..services.detector import check_drop, describe_drop
+from ..services.export import to_csv, to_json
+from ..services.filters import list_products as query_products
 from ..services.notifier import send_telegram
 from ..services.targets import check_target_reached, describe_target_reached
 
@@ -115,13 +119,28 @@ def upsert_product(payload: ProductIn):
     return _row_to_out(row)
 
 
-@router.get("", response_model=list[ProductOut])
-def list_products():
-    with db() as conn:
-        rows = conn.execute(
-            "SELECT * FROM products ORDER BY updated_at DESC"
-        ).fetchall()
-    return [_row_to_out(r) for r in rows]
+@router.get("")
+def list_products(
+    search: Optional[str] = Query(None, description="Search by name or URL"),
+    marketplace: Optional[str] = Query(None, description="Filter by marketplace"),
+    has_target: Optional[bool] = Query(None, description="Only products with a target"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+):
+    """List tracked products with search, filter and pagination."""
+    rows, total = query_products(
+        search=search,
+        marketplace=marketplace,
+        has_target=has_target,
+        page=page,
+        page_size=page_size,
+    )
+    return {
+        "products": [_row_to_out(r) for r in rows],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
 
 
 @router.get("/{product_id}", response_model=ProductOut)
@@ -205,3 +224,24 @@ def delete_product(product_id: int):
         if cur.rowcount == 0:
             raise HTTPException(404, "Product not found")
     return {"deleted": product_id}
+
+
+@router.get("/export/{fmt}")
+def export_products(fmt: str):
+    """Export all tracked products as CSV or JSON."""
+    with db() as conn:
+        rows = conn.execute("SELECT * FROM products ORDER BY updated_at DESC").fetchall()
+
+    if fmt == "csv":
+        return Response(
+            content=to_csv(rows),
+            media_type="text/csv",
+            headers={"Content-Disposition": 'attachment; filename="products.csv"'},
+        )
+    if fmt == "json":
+        return Response(
+            content=to_json(rows),
+            media_type="application/json",
+            headers={"Content-Disposition": 'attachment; filename="products.json"'},
+        )
+    raise HTTPException(400, "format must be 'csv' or 'json'")
