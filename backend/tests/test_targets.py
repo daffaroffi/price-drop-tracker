@@ -43,4 +43,4 @@ def test_target_included_in_product_listing(client, sample_product):
     client.post("/api/products", json=sample_product)
     client.put("/api/products/1/target", json={"target_price": 50000})
     res = client.get("/api/products")
-    assert res.json()[0]["target_price"] == 50000
+    assert res.json()["products"][0]["target_price"] == 50000

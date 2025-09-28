@@ -38,7 +38,7 @@ def test_list_products(client, sample_product):
     client.post("/api/products", json=sample_product)
     res = client.get("/api/products")
     assert res.status_code == 200
-    assert len(res.json()) == 1
+    assert len(res.json()["products"]) == 1
 
 
 def test_get_product_404(client):
