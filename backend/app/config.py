@@ -26,6 +26,10 @@ class Settings:
         default_factory=lambda: int(os.getenv("CHECKER_INTERVAL_SECONDS", "21600"))
     )
 
+    # Security
+    api_key: str = field(default_factory=lambda: os.getenv("API_KEY", ""))
+    log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
+
     def __post_init__(self):
         self.drop_threshold_pct = float(self.drop_threshold_pct)
 
