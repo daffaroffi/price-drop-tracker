@@ -1,25 +1,49 @@
 /**
  * PriceDrop Tracker — background service worker (Manifest V3)
  *
- * Bridges content scripts <-> backend API and answers queries from the
- * popup. The backend URL is configurable via chrome.storage.
+ * Bridges content scripts <-> backend API, tracks settings, shows an
+ * action badge with the tracked product count, and fires browser
+ * notifications when the backend reports a price drop.
  */
 'use strict';
 
 const DEFAULT_BACKEND = 'http://localhost:8000';
+const DEFAULT_SETTINGS = {
+  backendUrl: DEFAULT_BACKEND,
+  apiKey: '',
+  alertThreshold: 5,
+  openProduct: true,
+};
 
-function getBackend() {
+let cachedSettings = null;
+
+function getSettings() {
+  if (cachedSettings) return Promise.resolve(cachedSettings);
   return new Promise((resolve) => {
-    chrome.storage.local.get({ backendUrl: DEFAULT_BACKEND }, (items) => {
-      resolve(items.backendUrl || DEFAULT_BACKEND);
+    chrome.storage.local.get(DEFAULT_SETTINGS, (items) => {
+      cachedSettings = { ...DEFAULT_SETTINGS, ...items };
+      resolve(cachedSettings);
     });
   });
 }
 
+function invalidateSettings() {
+  cachedSettings = null;
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && Object.keys(changes).some((k) => k in DEFAULT_SETTINGS)) {
+    invalidateSettings();
+  }
+});
+
 async function api(path, options = {}) {
-  const base = await getBackend();
-  const res = await fetch(`${base}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
+  const settings = await getSettings();
+  const headers = { 'Content-Type': 'application/json' };
+  if (settings.apiKey) headers['X-API-Key'] = settings.apiKey;
+
+  const res = await fetch(`${settings.backendUrl}${path}`, {
+    headers,
     ...options,
   });
   if (!res.ok) {
@@ -29,12 +53,55 @@ async function api(path, options = {}) {
   return res.json();
 }
 
+function setBadge(count) {
+  chrome.action.setBadgeText({ text: count > 0 ? String(count) : '' });
+  chrome.action.setBadgeBackgroundColor({ color: count > 0 ? '#10b981' : '#334155' });
+}
+
+async function refreshBadge() {
+  try {
+    const data = await api('/api/products?page_size=1');
+    setBadge(data.total || 0);
+  } catch (_err) {
+    setBadge(0);
+  }
+}
+
+async function notifyDrop(product) {
+  const settings = await getSettings();
+  if (!('notifications' in chrome)) return;
+  chrome.notifications.create({
+    type: 'basic',
+    iconUrl: 'icons/icon128.png',
+    title: 'Harga turun!',
+    message: `${product.name} — sekarang Rp ${Math.round(product.current_price).toLocaleString('id-ID')}`,
+    priority: 2,
+  });
+}
+
+// Check drops from the backend by listing products with targets/drops
+async function pollAlerts() {
+  try {
+    const settings = await getSettings();
+    const data = await api('/api/products?page_size=200');
+    const products = data.products || [];
+    for (const p of products) {
+      if (p.min_price != null && p.current_price != null
+          && p.current_price < p.min_price * (1 - settings.alertThreshold / 100)) {
+        notifyDrop(p);
+      }
+    }
+    setBadge(products.length);
+  } catch (_err) {
+    // backend offline; keep badge quiet
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   (async () => {
     switch (msg.type) {
       case 'TRACK_PRODUCT': {
         const p = msg.payload || {};
-        // Upsert product, then record a price point
         const product = await api('/api/products', {
           method: 'POST',
           body: JSON.stringify({
@@ -45,6 +112,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
             current_price: p.current_price,
           }),
         });
+        refreshBadge();
         return { ok: true, id: product.id, min_price: product.min_price ?? product.current_price };
       }
       case 'IS_TRACKED': {
@@ -54,8 +122,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         return { tracked: Boolean(found) };
       }
       case 'LIST_PRODUCTS': {
-        const list = await api('/api/products');
-        return { products: list };
+        const q = msg.payload && msg.payload.search
+          ? `&search=${encodeURIComponent(msg.payload.search)}`
+          : '';
+        const data = await api(`/api/products?page_size=200${q}`);
+        return { products: data.products || [] };
       }
       case 'PRODUCT_HISTORY': {
         const history = await api(`/api/products/${msg.payload.id}/history`);
@@ -79,7 +150,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       case 'SET_BACKEND': {
         const url = msg.payload && msg.payload.url ? msg.payload.url : DEFAULT_BACKEND;
         await chrome.storage.local.set({ backendUrl: url });
+        invalidateSettings();
         return { ok: true };
+      }
+      case 'GET_SETTINGS': {
+        return { settings: await getSettings() };
       }
       default:
         return { error: 'Unknown message type' };
@@ -89,3 +164,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     .catch((err) => sendResponse({ error: String(err.message || err) }));
   return true; // keep the message channel open for async response
 });
+
+// Poll alerts whenever the browser starts / extension installs
+chrome.runtime.onInstalled.addListener(() => { pollAlerts(); });
+chrome.runtime.onStartup.addListener(() => { pollAlerts(); });
