@@ -14,6 +14,11 @@
     <span id="backend-status" class="status-chip" title="Backend status">…</span>
   </header>
 
+  <section class="toolbar">
+    <input id="search-input" type="search" placeholder="Cari produk…" />
+    <button id="settings-btn" class="icon-btn" title="Pengaturan">⚙</button>
+  </section>
+
   <section id="products" class="products">
     <div id="empty" class="empty hidden">
       <p class="empty-title">Belum ada produk yang di-track</p>
@@ -43,6 +48,14 @@
       </div>
     </form>
   </dialog>
+
+  <div id="onboarding" class="onboarding hidden">
+    <h2>Selamat datang!</h2>
+    <p>PriceDrop Tracker memantau harga di Shopee dan TikTok Shop.
+       Pertama, pastikan backend sudah berjalan di <code>localhost:8000</code>.
+       Lalu buka halaman produk dan klik tombol <b>Track price</b>.</p>
+    <button id="onboarding-ok" class="primary-btn">Mengerti</button>
+  </div>
 
   <script src="popup.js"></script>
 </body>
