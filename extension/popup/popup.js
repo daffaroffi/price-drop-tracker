@@ -144,6 +144,13 @@ function productCard(p) {
     }
   });
 
+  card.querySelector('.card-name').addEventListener('click', async () => {
+    const s = await send({ type: 'GET_SETTINGS' });
+    if (s && s.settings && s.settings.openProduct !== false) {
+      chrome.tabs.create({ url: p.url });
+    }
+  });
+
   card.querySelector('[data-action="target"]').addEventListener('click', () => {
     openTargetDialog(p);
   });
@@ -167,12 +174,13 @@ function productCard(p) {
   return card;
 }
 
-async function loadProducts() {
+async function loadProducts(query) {
   listEl.innerHTML = '<div class="spinner"></div>';
   errorEl.classList.add('hidden');
   emptyEl.classList.add('hidden');
 
-  const res = await send({ type: 'LIST_PRODUCTS' });
+  const q = (query || '').trim();
+  const res = await send({ type: 'LIST_PRODUCTS', payload: { search: q } });
   if (!res || res.error) {
     listEl.innerHTML = '';
     errorText.textContent = res && res.error
@@ -224,10 +232,35 @@ $('#target-save').addEventListener('click', async () => {
   }
 });
 
-$('#refresh-btn').addEventListener('click', loadProducts);
-$('#retry-btn').addEventListener('click', loadProducts);
-$('#open-backend').addEventListener('click', () => {
-  chrome.tabs.create({ url: 'http://localhost:8000/docs' });
+// ---- Search ----
+let searchTimer = null;
+$('#search-input').addEventListener('input', (e) => {
+  clearTimeout(searchTimer);
+  const q = e.target.value.trim();
+  searchTimer = setTimeout(() => loadProducts(q), 250);
+});
+
+$('#settings-btn').addEventListener('click', () => {
+  chrome.runtime.openOptionsPage();
+});
+
+// First-run onboarding
+chrome.storage.local.get({ seenOnboarding: false }, (items) => {
+  if (!items.seenOnboarding) {
+    $('#onboarding').classList.remove('hidden');
+  }
+});
+$('#onboarding-ok').addEventListener('click', () => {
+  chrome.storage.local.set({ seenOnboarding: true });
+  $('#onboarding').classList.add('hidden');
+});
+
+$('#refresh-btn').addEventListener('click', () => loadProducts($('#search-input').value));
+$('#retry-btn').addEventListener('click', () => loadProducts($('#search-input').value));
+$('#open-backend').addEventListener('click', async () => {
+  const res = await send({ type: 'GET_SETTINGS' });
+  const url = (res && res.settings && res.settings.backendUrl) || 'http://localhost:8000';
+  chrome.tabs.create({ url: url + '/docs' });
 });
 
 loadProducts();
