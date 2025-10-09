@@ -172,6 +172,9 @@
       widget.trackBtn.textContent = '✓ Tracking';
       widget.trackBtn.style.background = '#059669';
       widget.trackBtn.disabled = true;
+      widget.status.textContent = 'Produk ini sudah dipantau.';
+    } else if (res && res.error) {
+      widget.status.textContent = 'Backend tidak merespons — cek localhost:8000';
     }
   }
 
