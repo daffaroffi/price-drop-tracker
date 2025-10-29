@@ -2,8 +2,11 @@
 import logging
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import init_db
@@ -71,3 +74,8 @@ def health():
 
 
 app.include_router(products.router)
+
+# Web dashboard (served at /dashboard)
+_dashboard_dir = Path(__file__).resolve().parent.parent.parent / "web"
+if _dashboard_dir.exists():
+    app.mount("/dashboard", StaticFiles(directory=str(_dashboard_dir), html=True), name="dashboard")
