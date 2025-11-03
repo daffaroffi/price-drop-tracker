@@ -57,7 +57,9 @@ def init_db():
             );
             """
         )
-        # Lightweight migration: add target_price if the column is missing
+        # Lightweight migrations: add columns if missing
         cols = {r[1] for r in conn.execute("PRAGMA table_info(products)").fetchall()}
         if "target_price" not in cols:
             conn.execute("ALTER TABLE products ADD COLUMN target_price REAL")
+        if "note" not in cols:
+            conn.execute("ALTER TABLE products ADD COLUMN note TEXT DEFAULT ''")
