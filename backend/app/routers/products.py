@@ -4,8 +4,9 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query, Response
 
 from ..db import db
-from ..models import AffiliateOut, HistoryPoint, ProductIn, ProductOut, TargetIn, TargetOut
+from ..models import AffiliateOut, HistoryPoint, NoteIn, ProductIn, ProductOut, TargetIn, TargetOut
 from ..services.affiliate import get_affiliate_url
+from ..services.dedupe import should_record
 from ..services.detector import check_drop, describe_drop
 from ..services.export import to_csv, to_json
 from ..services.filters import list_products as query_products
@@ -31,6 +32,7 @@ def _row_to_out(row) -> dict:
             and row["current_price"] is not None
             and row["current_price"] <= row["target_price"]
         ),
+        "note": row["note"],
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -43,7 +45,8 @@ def upsert_product(payload: ProductIn):
     A price drop is detected when the newly reported price sits below
     the previous all-time minimum by more than the configured threshold.
     A target-reached event fires when the price falls to/below the
-    user's target price.
+    user's target price. Identical consecutive prices within the dedupe
+    window are skipped to keep the history meaningful.
     """
     previous_min = None
     previous_target = None
@@ -61,18 +64,18 @@ def upsert_product(payload: ProductIn):
             previous_min = row["min_price"]
             previous_target = row["target_price"]
             conn.execute(
-                "UPDATE products SET name=?, marketplace=?, image=?, updated_at=datetime('now') WHERE id=?",
-                (payload.name, payload.marketplace, payload.image, product_id),
+                "UPDATE products SET name=?, marketplace=?, image=?, note=?, updated_at=datetime('now') WHERE id=?",
+                (payload.name, payload.marketplace, payload.image, payload.note, product_id),
             )
         else:
             cur = conn.execute(
-                "INSERT INTO products (url, name, marketplace, image) VALUES (?, ?, ?, ?)",
-                (payload.url, payload.name, payload.marketplace, payload.image),
+                "INSERT INTO products (url, name, marketplace, image, note) VALUES (?, ?, ?, ?, ?)",
+                (payload.url, payload.name, payload.marketplace, payload.image, payload.note),
             )
             product_id = cur.lastrowid
 
-        # Record the price point if a price was reported
-        if payload.current_price is not None:
+        # Record the price point if a price was reported (deduped)
+        if payload.current_price is not None and should_record(product_id, payload.current_price):
             conn.execute(
                 "INSERT INTO price_history (product_id, price) VALUES (?, ?)",
                 (product_id, payload.current_price),
@@ -189,6 +192,23 @@ def set_target(product_id: int, payload: TargetIn):
             describe_target_reached(_row_to_out(row), row["current_price"], row["target_price"])
         )
     return {"id": product_id, "target_price": row["target_price"], "target_reached": reached}
+
+
+@router.put("/{product_id}/note", response_model=ProductOut)
+def set_note(product_id: int, payload: NoteIn):
+    """Attach a free-text note to a product."""
+    with db() as conn:
+        row = conn.execute(
+            "SELECT * FROM products WHERE id=?", (product_id,)
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Product not found")
+        conn.execute(
+            "UPDATE products SET note=?, updated_at=datetime('now') WHERE id=?",
+            (payload.note, product_id),
+        )
+        row = conn.execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone()
+    return _row_to_out(row)
 
 
 @router.delete("/{product_id}/target", response_model=TargetOut)
