@@ -10,6 +10,7 @@ class ProductIn(BaseModel):
     marketplace: str = "unknown"
     image: str = ""
     current_price: Optional[float] = None
+    note: str = ""
 
 
 class ProductOut(BaseModel):
@@ -23,6 +24,7 @@ class ProductOut(BaseModel):
     max_price: Optional[float] = None
     target_price: Optional[float] = None
     target_reached: bool = False
+    note: str = ""
     created_at: str
     updated_at: str
 
@@ -46,3 +48,7 @@ class TargetOut(BaseModel):
     id: int
     target_price: Optional[float]
     target_reached: bool
+
+
+class NoteIn(BaseModel):
+    note: str
