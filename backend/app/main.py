@@ -12,7 +12,7 @@ from .config import settings
 from .db import init_db
 from .middleware.logging import RequestLoggingMiddleware
 from .middleware.security import SecurityMiddleware
-from .routers import products
+from .routers import products, stats
 from .services.checker import checker
 from .services.health import health_status
 
@@ -74,6 +74,7 @@ def health():
 
 
 app.include_router(products.router)
+app.include_router(stats.router)
 
 # Web dashboard (served at /dashboard)
 _dashboard_dir = Path(__file__).resolve().parent.parent.parent / "web"
