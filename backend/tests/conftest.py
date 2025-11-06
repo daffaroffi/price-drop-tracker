@@ -21,6 +21,7 @@ from app.main import app  # noqa: E402
 def client():
     """TestClient with a clean database per test."""
     from app.db import db, init_db
+    from app.middleware.security import _hits
 
     init_db()
     # Reset all tables so each test starts from an empty database
@@ -28,6 +29,7 @@ def client():
         conn.execute("DELETE FROM price_history")
         conn.execute("DELETE FROM products")
         conn.execute("DELETE FROM sqlite_sequence")  # reset AUTOINCREMENT
+    _hits.clear()  # reset rate limiter between tests
     with TestClient(app) as c:
         yield c
 
