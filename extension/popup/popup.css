@@ -11,6 +11,16 @@
   --amber: #f59e0b;
 }
 
+/* Light theme */
+body.light {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --panel-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -41,6 +51,12 @@ body {
   box-shadow: 0 0 8px rgba(56, 189, 248, .6);
 }
 .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: .2px; }
+.theme-btn {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--text); cursor: pointer; font-size: 14px; line-height: 1;
+}
+.theme-btn:hover { border-color: var(--blue); }
 
 .status-chip {
   font-size: 11px; font-weight: 700;
@@ -67,6 +83,12 @@ body {
   transition: border-color .15s;
 }
 .icon-btn:hover { border-color: var(--blue); }
+#market-filter {
+  padding: 8px 10px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 12px; cursor: pointer;
+}
+#market-filter:focus { outline: none; border-color: var(--blue); }
 
 .products {
   flex: 1;
