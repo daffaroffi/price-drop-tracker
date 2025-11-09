@@ -15,7 +15,13 @@
   </header>
 
   <section class="toolbar">
+    <select id="market-filter" title="Filter marketplace">
+      <option value="">Semua</option>
+      <option value="shopee">Shopee</option>
+      <option value="tiktok">TikTok</option>
+    </select>
     <input id="search-input" type="search" placeholder="Cari produk…" />
+    <button id="theme-btn" class="theme-btn" title="Ganti tema">☾</button>
     <button id="settings-btn" class="icon-btn" title="Pengaturan">⚙</button>
   </section>
 
@@ -33,7 +39,8 @@
 
   <footer class="app-footer">
     <button id="refresh-btn" class="ghost-btn">↻ Refresh</button>
-    <button id="open-backend" class="ghost-btn">Buka backend</button>
+    <button id="export-btn" class="ghost-btn">Export</button>
+    <button id="open-backend" class="ghost-btn">Backend</button>
   </footer>
 
   <dialog id="target-dialog">
