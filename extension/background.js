@@ -122,10 +122,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         return { tracked: Boolean(found) };
       }
       case 'LIST_PRODUCTS': {
-        const q = msg.payload && msg.payload.search
-          ? `&search=${encodeURIComponent(msg.payload.search)}`
-          : '';
-        const data = await api(`/api/products?page_size=200${q}`);
+        const payload = msg.payload || {};
+        const params = new URLSearchParams({ page_size: '200' });
+        if (payload.search) params.set('search', payload.search);
+        if (payload.marketplace) params.set('marketplace', payload.marketplace);
+        const data = await api(`/api/products?${params.toString()}`);
         return { products: data.products || [] };
       }
       case 'PRODUCT_HISTORY': {
