@@ -174,13 +174,16 @@ function productCard(p) {
   return card;
 }
 
-async function loadProducts(query) {
+async function loadProducts(query, marketplace) {
   listEl.innerHTML = '<div class="spinner"></div>';
   errorEl.classList.add('hidden');
   emptyEl.classList.add('hidden');
 
   const q = (query || '').trim();
-  const res = await send({ type: 'LIST_PRODUCTS', payload: { search: q } });
+  const res = await send({
+    type: 'LIST_PRODUCTS',
+    payload: { search: q, marketplace: marketplace || '' },
+  });
   if (!res || res.error) {
     listEl.innerHTML = '';
     errorText.textContent = res && res.error
@@ -228,16 +231,39 @@ $('#target-save').addEventListener('click', async () => {
   const res = await send({ type: 'SET_TARGET', payload: { id, target_price: value } });
   if (res && res.product) {
     targetDialog.close();
-    loadProducts();
+    loadProducts($('#search-input').value, $('#market-filter').value);
   }
 });
 
-// ---- Search ----
+// ---- Theme ----
+$('#theme-btn').addEventListener('click', () => {
+  const isLight = document.body.classList.toggle('light');
+  chrome.storage.local.set({ lightTheme: isLight });
+  $('#theme-btn').textContent = isLight ? '☀' : '☾';
+});
+chrome.storage.local.get({ lightTheme: false }, (items) => {
+  if (items.lightTheme) {
+    document.body.classList.add('light');
+    $('#theme-btn').textContent = '☀';
+  }
+});
+
+// ---- Export ----
+$('#export-btn').addEventListener('click', async () => {
+  const s = await send({ type: 'GET_SETTINGS' });
+  const url = (s && s.settings && s.settings.backendUrl) || 'http://localhost:8000';
+  chrome.tabs.create({ url: url + '/api/products/export/csv' });
+});
+
+// ---- Search & filter ----
 let searchTimer = null;
 $('#search-input').addEventListener('input', (e) => {
   clearTimeout(searchTimer);
   const q = e.target.value.trim();
-  searchTimer = setTimeout(() => loadProducts(q), 250);
+  searchTimer = setTimeout(() => loadProducts(q, $('#market-filter').value), 250);
+});
+$('#market-filter').addEventListener('change', () => {
+  loadProducts($('#search-input').value, $('#market-filter').value);
 });
 
 $('#settings-btn').addEventListener('click', () => {
@@ -255,12 +281,12 @@ $('#onboarding-ok').addEventListener('click', () => {
   $('#onboarding').classList.add('hidden');
 });
 
-$('#refresh-btn').addEventListener('click', () => loadProducts($('#search-input').value));
-$('#retry-btn').addEventListener('click', () => loadProducts($('#search-input').value));
+$('#refresh-btn').addEventListener('click', () => loadProducts($('#search-input').value, $('#market-filter').value));
+$('#retry-btn').addEventListener('click', () => loadProducts($('#search-input').value, $('#market-filter').value));
 $('#open-backend').addEventListener('click', async () => {
   const res = await send({ type: 'GET_SETTINGS' });
   const url = (res && res.settings && res.settings.backendUrl) || 'http://localhost:8000';
   chrome.tabs.create({ url: url + '/docs' });
 });
 
-loadProducts();
+loadProducts('', $('#market-filter').value);
