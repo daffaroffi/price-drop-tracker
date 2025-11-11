@@ -12,11 +12,10 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from ..config import settings
+from ..services.limits import RATE_LIMIT_REQUESTS as LIMIT, RATE_LIMIT_WINDOW_SECONDS as WINDOW
 
 # Per-key: deque of request timestamps
 _hits = defaultdict(deque)
-LIMIT = 60          # requests
-WINDOW = 60         # seconds
 
 
 def _client_key(request: Request) -> str:
