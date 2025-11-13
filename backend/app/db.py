@@ -63,3 +63,5 @@ def init_db():
             conn.execute("ALTER TABLE products ADD COLUMN target_price REAL")
         if "note" not in cols:
             conn.execute("ALTER TABLE products ADD COLUMN note TEXT DEFAULT ''")
+        if "archived" not in cols:
+            conn.execute("ALTER TABLE products ADD COLUMN archived INTEGER DEFAULT 0")
