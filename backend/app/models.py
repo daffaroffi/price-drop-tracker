@@ -25,6 +25,7 @@ class ProductOut(BaseModel):
     target_price: Optional[float] = None
     target_reached: bool = False
     note: str = ""
+    archived: bool = False
     created_at: str
     updated_at: str
 
