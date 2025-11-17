@@ -5,10 +5,13 @@ PAGE_SIZE_DEFAULT = 50
 PAGE_SIZE_MAX = 200
 
 
-def list_products(search=None, marketplace=None, has_target=None, page=1, page_size=50):
+def list_products(search=None, marketplace=None, has_target=None, page=1, page_size=50, include_archived=False):
     """Return (products, total) filtered and paginated."""
     clauses = []
     params = []
+
+    if not include_archived:
+        clauses.append("archived = 0")
 
     if search:
         clauses.append("(name LIKE ? OR url LIKE ?)")
