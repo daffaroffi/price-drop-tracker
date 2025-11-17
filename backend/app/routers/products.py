@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Query, Response
 from ..db import db
 from ..models import AffiliateOut, HistoryPoint, NoteIn, ProductIn, ProductOut, TargetIn, TargetOut
 from ..services.affiliate import get_affiliate_url
+from ..services.archive import archive_product, restore_product
 from ..services.dedupe import should_record
 from ..services.detector import check_drop, describe_drop
 from ..services.export import to_csv, to_json
@@ -33,6 +34,7 @@ def _row_to_out(row) -> dict:
             and row["current_price"] <= row["target_price"]
         ),
         "note": row["note"],
+        "archived": bool(row["archived"]),
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -156,15 +158,18 @@ def get_product(product_id: int):
 
 
 @router.get("/{product_id}/history", response_model=list[HistoryPoint])
-def product_history(product_id: int):
+def product_history(
+    product_id: int,
+    limit: int = Query(500, ge=1, le=5000, description="Max history points"),
+):
     with db() as conn:
         rows = conn.execute(
             "SELECT price, recorded_at FROM price_history "
-            "WHERE product_id=? ORDER BY recorded_at ASC",
-            (product_id,),
+            "WHERE product_id=? ORDER BY id DESC LIMIT ?",
+            (product_id, limit),
         ).fetchall()
     return [
-        HistoryPoint(price=r["price"], date=r["recorded_at"]) for r in rows
+        HistoryPoint(price=r["price"], date=r["recorded_at"]) for r in reversed(rows)
     ]
 
 
@@ -236,9 +241,25 @@ def product_affiliate(product_id: int):
     return get_affiliate_url(row)
 
 
+@router.post("/{product_id}/archive")
+def archive_endpoint(product_id: int):
+    """Archive a product (soft delete)."""
+    if not archive_product(product_id):
+        raise HTTPException(404, "Product not found")
+    return {"archived": product_id}
+
+
+@router.post("/{product_id}/restore")
+def restore_endpoint(product_id: int):
+    """Restore an archived product."""
+    if not restore_product(product_id):
+        raise HTTPException(404, "Product not found")
+    return {"restored": product_id}
+
+
 @router.delete("/{product_id}")
 def delete_product(product_id: int):
-    """Remove a product and its price history."""
+    """Permanently remove a product and its price history."""
     with db() as conn:
         cur = conn.execute("DELETE FROM products WHERE id=?", (product_id,))
         if cur.rowcount == 0:
