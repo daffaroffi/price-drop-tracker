@@ -47,7 +47,9 @@ class PriceChecker:
     def check_all(self):
         """Fetch prices for all tracked products and record them."""
         with db() as conn:
-            products = conn.execute("SELECT * FROM products").fetchall()
+            products = conn.execute(
+                "SELECT * FROM products WHERE archived = 0"
+            ).fetchall()
         if not products:
             log.info("No products to check")
             return 0
