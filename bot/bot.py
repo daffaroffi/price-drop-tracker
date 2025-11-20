@@ -20,6 +20,7 @@ import sys
 import requests
 
 from commands import cmd_list, cmd_start, cmd_stats, fmt_rp, parse_target_arg
+from state import alerts_enabled, set_alerts
 
 API_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
@@ -172,7 +173,28 @@ def handle_message(chat_id, text):
             return "Gagal menghapus - backend aktif?"
 
     if cmd == "/drop":
-        return "Notifikasi harga turun aktif di chat ini (lihat backend .env: TELEGRAM_CHAT_ID)."
+        action = arg.strip().lower()
+        if action in ("off", "nonaktif"):
+            set_alerts(chat_id, False)
+            return "Notifikasi harga turun untuk chat ini: NONAKTIF."
+        if action in ("on", "aktif"):
+            set_alerts(chat_id, True)
+            return "Notifikasi harga turun untuk chat ini: AKTIF."
+        current = "AKTIF" if alerts_enabled(chat_id) else "NONAKTIF"
+        return f"Notifikasi harga turun chat ini: {current}.\nGunakan /drop on atau /drop off."
+
+    if cmd == "/archive":
+        m = re.match(r"(\d+)", arg)
+        if not m:
+            return "Contoh: /archive 3"
+        product_id = int(m.group(1))
+        try:
+            r = requests.post(f"{API_URL}/api/products/{product_id}/archive", timeout=15)
+            if r.status_code == 200:
+                return f"Produk #{product_id} diarsipkan (tidak muncul di daftar)."
+            return f"Produk #{product_id} tidak ditemukan."
+        except Exception:
+            return "Gagal mengarsipkan - backend aktif?"
 
     return "Perintah tidak dikenal. Ketik /help"
 
