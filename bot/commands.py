@@ -25,9 +25,11 @@ def cmd_start():
         "/list - daftar produk yang dipantau\n"
         "/search <kata> - cari produk yang dipantau\n"
         "/target <id> <harga> - set target harga\n"
+        "/archive <id> - arsipkan produk\n"
         "/stats - statistik pemantauan\n"
         "/export - unduh daftar produk (JSON)\n"
         "/ping - cek koneksi backend\n"
+        "/drop on|off - aktifkan/nonaktifkan notifikasi chat\n"
         "/untrack <id> - hapus produk dari pantauan\n\n"
         "Kirim link produk, dan saya akan kabari kalau harganya turun."
     )
