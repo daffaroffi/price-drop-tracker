@@ -1,7 +1,7 @@
 """Pydantic schemas for the API."""
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ProductIn(BaseModel):
@@ -9,7 +9,7 @@ class ProductIn(BaseModel):
     name: str = "Untitled product"
     marketplace: str = "unknown"
     image: str = ""
-    current_price: Optional[float] = None
+    current_price: Optional[float] = Field(None, ge=0)
     note: str = ""
 
 
