@@ -15,6 +15,7 @@ from .middleware.security import SecurityMiddleware
 from .routers import products, stats
 from .services.checker import checker
 from .services.health import health_status
+from .version import __version__
 
 
 logging.basicConfig(
@@ -34,7 +35,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="PriceDrop Tracker API",
-    version="0.1.0",
+    version=__version__,
     description="Track product prices on Shopee & TikTok Shop, detect drops, "
                 "and generate affiliate links.",
     lifespan=lifespan,
