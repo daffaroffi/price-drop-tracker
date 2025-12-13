@@ -13,10 +13,14 @@ Marketplace prices move constantly, especially during flash sales. Instead of re
 - Chrome extension (Manifest V3) that reads the current price directly from the page you are viewing — no server-side scraping, which keeps it safe from anti-bot protections
 - Works on Shopee product pages and TikTok Shop product pages
 - One-click tracking with a floating widget on every product page
-- Price history stored per product, with a sparkline chart in the popup
+- Price history stored per product, with a sparkline chart in the popup and a web dashboard
 - Price drop detection: alert when the price falls more than a configurable threshold below the all-time minimum
-- Telegram bot with `/track`, `/list`, and `/untrack` commands
+- Price targets per product with reached-target notifications
+- Telegram bot with `/track`, `/list`, `/search`, `/target`, `/stats`, `/archive`, and `/untrack` commands
 - Affiliate link generation through the official Shopee AMS Open API and TikTok Shop Partner API (falls back to the original URL when credentials are not configured)
+- Product search, marketplace filters, CSV/JSON export, and a web dashboard at `/dashboard`
+- Background price re-checker, optional API-key auth, and rate limiting
+- Bilingual docs: [English](README.md) and [Bahasa Indonesia](README-id.md)
 
 ## Architecture
 
@@ -117,14 +121,18 @@ Without credentials, the "Link affiliate" button returns the original product UR
 | GET | `/api/products/{id}` | Get one product |
 | GET | `/api/products/{id}/history` | Price history |
 | POST | `/api/products/{id}/affiliate` | Generate an affiliate link |
-| DELETE | `/api/products/{id}` | Stop tracking a product |
+| POST | `/api/products/{id}/archive` | Archive a product (soft delete) |
+| POST | `/api/products/{id}/restore` | Restore an archived product |
+| PUT | `/api/products/{id}/note` | Attach a note to a product |
+| GET | `/api/stats` | Aggregate tracking statistics |
+| DELETE | `/api/products/{id}` | Permanently delete a product |
 
 ## Roadmap
 
-- Price re-check via scheduled background jobs (alarms)
 - Multiple notification channels (email, Discord)
-- Wishlist / price target per product
 - Marketplace expansion (Tokopedia, Lazada)
+- Price history pruning / retention policies
+- Multi-user support
 
 ## License
 
