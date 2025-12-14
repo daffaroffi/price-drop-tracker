@@ -13,10 +13,14 @@ Harga di marketplace bergerak terus-menerus, terutama saat flash sale. Daripada 
 - Ekstensi Chrome (Manifest V3) yang membaca harga langsung dari halaman yang sedang kamu buka — tanpa scraping di sisi server, sehingga aman dari proteksi anti-bot
 - Mendukung halaman produk Shopee dan TikTok Shop
 - Track sekali klik lewat widget melayang di setiap halaman produk
-- Riwayat harga tersimpan per produk, lengkap dengan grafik garis di popup
+- Riwayat harga tersimpan per produk, lengkap dengan grafik garis di popup dan web dashboard
 - Deteksi penurunan harga: alert ketika harga turun melebihi ambang batas yang bisa diatur dari harga terendah sepanjang masa
-- Bot Telegram dengan perintah `/track`, `/list`, dan `/untrack`
+- Target harga per produk dengan notifikasi saat tercapai
+- Bot Telegram dengan perintah `/track`, `/list`, `/search`, `/target`, `/stats`, `/archive`, dan `/untrack`
 - Pembuatan link affiliate lewat Shopee AMS Open API dan TikTok Shop Partner API resmi (fallback ke URL asli jika kredensial belum diatur)
+- Pencarian produk, filter marketplace, export CSV/JSON, dan web dashboard di `/dashboard`
+- Background checker harga, autentikasi API key opsional, dan rate limiting
+- Dokumentasi dua bahasa: [English](README.md) dan [Bahasa Indonesia](README-id.md)
 
 ## Arsitektur
 
@@ -117,14 +121,18 @@ Tanpa kredensial, tombol "Link affiliate" mengembalikan URL produk asli.
 | GET | `/api/products/{id}` | Ambil satu produk |
 | GET | `/api/products/{id}/history` | Riwayat harga |
 | POST | `/api/products/{id}/affiliate` | Buat link affiliate |
-| DELETE | `/api/products/{id}` | Hentikan pemantauan produk |
+| POST | `/api/products/{id}/archive` | Arsipkan produk (soft delete) |
+| POST | `/api/products/{id}/restore` | Pulihkan produk yang diarsipkan |
+| PUT | `/api/products/{id}/note` | Tambahkan catatan pada produk |
+| GET | `/api/stats` | Statistik agregat pemantauan |
+| DELETE | `/api/products/{id}` | Hapus produk permanen |
 
 ## Roadmap
 
-- Pengecekan ulang harga terjadwal (background jobs / alarms)
 - Kanal notifikasi lain (email, Discord)
-- Wishlist / target harga per produk
 - Ekspansi marketplace (Tokopedia, Lazada)
+- Kebijakan pemangkasan / retensi riwayat harga
+- Dukungan multi-pengguna
 
 ## Lisensi
 
