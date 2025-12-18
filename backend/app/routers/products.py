@@ -12,6 +12,7 @@ from ..services.detector import check_drop, describe_drop
 from ..services.export import to_csv, to_json
 from ..services.filters import list_products as query_products
 from ..services.notifier import send_telegram
+from ..services.pruning import prune_history
 from ..services.targets import check_target_reached, describe_target_reached
 
 router = APIRouter(prefix="/api/products", tags=["products"])
@@ -146,6 +147,13 @@ def list_products(
         "page": page,
         "page_size": page_size,
     }
+
+
+@router.post("/prune")
+def prune_endpoint(older_than_days: int = Query(90, ge=1, le=3650)):
+    """Prune price history older than the retention window."""
+    deleted = prune_history(older_than_days=older_than_days)
+    return {"deleted_points": deleted}
 
 
 @router.get("/{product_id}", response_model=ProductOut)
