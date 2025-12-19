@@ -26,6 +26,9 @@ def cmd_start():
         "/search <kata> - cari produk yang dipantau\n"
         "/target <id> <harga> - set target harga\n"
         "/archive <id> - arsipkan produk\n"
+        "/note <id> <teks> - simpan catatan produk\n"
+        "/top - produk dengan diskon terbesar\n"
+        "/recent - produk yang baru diperbarui\n"
         "/stats - statistik pemantauan\n"
         "/export - unduh daftar produk (JSON)\n"
         "/ping - cek koneksi backend\n"
@@ -69,4 +72,35 @@ def cmd_stats(products):
         f"Harga di bawah minimum: {drops}",
         "Per marketplace: " + ", ".join(f"{k}={v}" for k, v in marketplaces.items()),
     ]
+    return "\n".join(lines)
+
+
+def cmd_top(products, n=5):
+    """Products with the biggest discount vs their minimum price."""
+    ranked = []
+    for p in products:
+        if not p.get("min_price") or not p.get("current_price") or p["min_price"] <= 0:
+            continue
+        pct = (p["min_price"] - p["current_price"]) / p["min_price"] * 100
+        if pct > 0:
+            ranked.append((pct, p))
+    ranked.sort(reverse=True)
+    if not ranked:
+        return "Belum ada produk dengan harga di bawah minimum."
+    lines = ["Produk dengan diskon terbesar:"]
+    for pct, p in ranked[:n]:
+        lines.append(f"#{p['id']} {p['name'][:40]} - {pct:.1f}% ({fmt_rp(p['current_price'])})")
+    return "\n".join(lines)
+
+
+def cmd_recent(products, n=5):
+    """Most recently updated products."""
+    ordered = sorted(
+        products, key=lambda p: p.get("updated_at") or "", reverse=True
+    )
+    if not ordered:
+        return "Belum ada produk."
+    lines = ["Produk terbaru:"]
+    for p in ordered[:n]:
+        lines.append(f"#{p['id']} {p['name'][:40]} - {fmt_rp(p['current_price'])}")
     return "\n".join(lines)
