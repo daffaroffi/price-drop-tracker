@@ -19,7 +19,7 @@ import sys
 
 import requests
 
-from commands import cmd_list, cmd_start, cmd_stats, fmt_rp, parse_target_arg
+from commands import cmd_list, cmd_recent, cmd_start, cmd_stats, cmd_top, fmt_rp, parse_target_arg
 from state import alerts_enabled, set_alerts
 
 API_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
@@ -182,6 +182,29 @@ def handle_message(chat_id, text):
             return "Notifikasi harga turun untuk chat ini: AKTIF."
         current = "AKTIF" if alerts_enabled(chat_id) else "NONAKTIF"
         return f"Notifikasi harga turun chat ini: {current}.\nGunakan /drop on atau /drop off."
+
+    if cmd == "/top":
+        data = backend("/api/products")
+        if data is None:
+            return "Backend tidak merespons."
+        return cmd_top(data.get("products", []))
+
+    if cmd == "/recent":
+        data = backend("/api/products")
+        if data is None:
+            return "Backend tidak merespons."
+        return cmd_recent(data.get("products", []))
+
+    if cmd == "/note":
+        m = re.match(r"(\d+)\s+(.+)", arg)
+        if not m:
+            return "Contoh: /note 3 beli buat hadiah"
+        product_id = int(m.group(1))
+        note = m.group(2).strip()
+        data = backend(f"/api/products/{product_id}/note", "PUT", {"note": note})
+        if data:
+            return f"Catatan untuk #{product_id} disimpan."
+        return "Gagal menyimpan catatan - pastikan ID benar."
 
     if cmd == "/archive":
         m = re.match(r"(\d+)", arg)
