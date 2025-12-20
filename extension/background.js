@@ -154,6 +154,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         invalidateSettings();
         return { ok: true };
       }
+      case 'DELETE_PRODUCT': {
+        const res = await api(`/api/products/${msg.payload.id}`, { method: 'DELETE' });
+        refreshBadge();
+        return { ok: true, deleted: res.deleted };
+      }
+      case 'ARCHIVE_PRODUCT': {
+        const res = await api(`/api/products/${msg.payload.id}/archive`, { method: 'POST' });
+        refreshBadge();
+        return { ok: true, archived: res.archived };
+      }
       case 'GET_SETTINGS': {
         return { settings: await getSettings() };
       }
