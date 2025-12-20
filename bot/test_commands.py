@@ -4,7 +4,7 @@ import os
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from commands import cmd_list, cmd_stats, cmd_start, parse_target_arg  # noqa: E402
+from commands import cmd_list, cmd_recent, cmd_stats, cmd_start, cmd_top, parse_target_arg  # noqa: E402
 
 
 def test_cmd_start_lists_commands():
@@ -42,3 +42,25 @@ def test_parse_target_arg():
     assert parse_target_arg("3 45000") == (3, 45000.0)
     assert parse_target_arg("12 1.500.000") == (12, 1500000.0)
     assert parse_target_arg("abc") is None
+
+
+def test_cmd_top_ranks_by_discount():
+    products = [
+        {"id": 1, "name": "A", "current_price": 80000, "min_price": 100000},
+        {"id": 2, "name": "B", "current_price": 95000, "min_price": 100000},
+    ]
+    text = cmd_top(products)
+    assert text.index("#1") < text.index("#2")
+
+
+def test_cmd_top_empty():
+    assert "Belum ada produk" in cmd_top([])
+
+
+def test_cmd_recent_orders_by_update():
+    products = [
+        {"id": 1, "name": "A", "updated_at": "2026-01-01", "current_price": 100},
+        {"id": 2, "name": "B", "updated_at": "2026-02-01", "current_price": 200},
+    ]
+    text = cmd_recent(products)
+    assert text.index("#2") < text.index("#1")
