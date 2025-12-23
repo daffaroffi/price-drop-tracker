@@ -114,6 +114,10 @@ function productCard(p) {
       <button class="mini-btn" data-action="target" data-id="${p.id}">${p.target_price != null ? 'Ubah target' : 'Set target'}</button>
       <button class="mini-btn primary" data-action="affiliate" data-id="${p.id}">Link affiliate</button>
     </div>
+    <div class="card-actions danger-row">
+      <button class="mini-btn danger" data-action="archive" data-id="${p.id}">Arsipkan</button>
+      <button class="mini-btn danger" data-action="delete" data-id="${p.id}">Hapus</button>
+    </div>
     <div class="history" id="history-${p.id}">
       <canvas></canvas>
       <div class="history-caption"></div>
@@ -153,6 +157,22 @@ function productCard(p) {
 
   card.querySelector('[data-action="target"]').addEventListener('click', () => {
     openTargetDialog(p);
+  });
+
+  card.querySelector('[data-action="archive"]').addEventListener('click', async (e) => {
+    if (!confirm('Arsipkan produk ini? Produk tidak akan muncul di daftar.')) return;
+    e.target.textContent = '…';
+    const res = await send({ type: 'ARCHIVE_PRODUCT', payload: { id: p.id } });
+    if (res && res.ok) loadProducts($('#search-input').value, $('#market-filter').value);
+    else e.target.textContent = 'Gagal';
+  });
+
+  card.querySelector('[data-action="delete"]').addEventListener('click', async (e) => {
+    if (!confirm('Hapus produk ini PERMANEN beserta riwayat harganya?')) return;
+    e.target.textContent = '…';
+    const res = await send({ type: 'DELETE_PRODUCT', payload: { id: p.id } });
+    if (res && res.ok) loadProducts($('#search-input').value, $('#market-filter').value);
+    else e.target.textContent = 'Gagal';
   });
 
   card.querySelector('[data-action="affiliate"]').addEventListener('click', async (e) => {
@@ -198,13 +218,32 @@ async function loadProducts(query, marketplace) {
   statusEl.textContent = 'online';
   statusEl.className = 'status-chip online';
 
-  const products = res.products || [];
+  let products = res.products || [];
   listEl.innerHTML = '';
   if (!products.length) {
     emptyEl.classList.remove('hidden');
     return;
   }
+  products = sortProducts(products, $('#sort-select').value);
   products.forEach((p) => listEl.appendChild(productCard(p)));
+}
+
+function sortProducts(products, mode) {
+  const arr = [...products];
+  switch (mode) {
+    case 'price':
+      return arr.sort((a, b) => (b.current_price || 0) - (a.current_price || 0));
+    case 'price_asc':
+      return arr.sort((a, b) => (a.current_price || 0) - (b.current_price || 0));
+    case 'drop': {
+      const dropOf = (p) => p.min_price && p.min_price > 0
+        ? ((p.min_price - (p.current_price || p.min_price)) / p.min_price)
+        : 0;
+      return arr.sort((a, b) => dropOf(b) - dropOf(a));
+    }
+    default:
+      return arr.sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+  }
 }
 
 // ---- Target price dialog ----
@@ -263,6 +302,9 @@ $('#search-input').addEventListener('input', (e) => {
   searchTimer = setTimeout(() => loadProducts(q, $('#market-filter').value), 250);
 });
 $('#market-filter').addEventListener('change', () => {
+  loadProducts($('#search-input').value, $('#market-filter').value);
+});
+$('#sort-select').addEventListener('change', () => {
   loadProducts($('#search-input').value, $('#market-filter').value);
 });
 
