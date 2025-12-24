@@ -153,6 +153,16 @@ body {
 .mini-btn:hover { background: #32415a; border-color: #475569; }
 .mini-btn.primary { background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.4); color: var(--blue); }
 .mini-btn.primary:hover { background: rgba(56,189,248,.2); }
+.mini-btn.danger { color: var(--red); border-color: rgba(244,63,94,.3); }
+.mini-btn.danger:hover { background: rgba(244,63,94,.12); }
+.danger-row { margin-top: 6px; }
+.danger-row .mini-btn { flex: 0 1 50%; }
+#sort-select {
+  padding: 8px 10px; border-radius: 8px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 12px; cursor: pointer;
+}
+#sort-select:focus { outline: none; border-color: var(--blue); }
 
 .history { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px; display: none; }
 .history.open { display: block; }
