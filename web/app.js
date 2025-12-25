@@ -229,6 +229,16 @@ $('#refresh').addEventListener('click', () => {
   if (state.selected) showHistory(state.selected);
 });
 
+$('#export-btn').addEventListener('click', () => API.exportCsv());
+
+$('#theme-toggle').addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  localStorage.setItem('pdt-theme', document.body.classList.contains('light') ? 'light' : 'dark');
+});
+if (localStorage.getItem('pdt-theme') === 'light') {
+  document.body.classList.add('light');
+}
+
 let searchTimer = null;
 $('#search').addEventListener('input', (e) => {
   clearTimeout(searchTimer);
