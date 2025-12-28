@@ -44,6 +44,20 @@ body {
   background: var(--blue); color: #062033; font-weight: 800;
 }
 .btn:hover { filter: brightness(1.1); }
+.btn.ghost {
+  background: transparent; color: var(--text); border: 1px solid var(--border); font-weight: 700;
+}
+.btn.ghost:hover { border-color: var(--blue); color: var(--blue); }
+
+body.light {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --panel-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+}
+body.light .table tr:hover { background: var(--panel-2); }
 
 .layout { display: flex; flex: 1; }
 .sidebar { width: 200px; padding: 16px 12px; border-right: 1px solid var(--border); }
