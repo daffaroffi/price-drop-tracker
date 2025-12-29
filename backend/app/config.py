@@ -29,6 +29,7 @@ class Settings:
     # Security
     api_key: str = field(default_factory=lambda: os.getenv("API_KEY", ""))
     log_level: str = field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
+    cors_origins: str = field(default_factory=lambda: os.getenv("CORS_ORIGINS", "*"))
 
     def __post_init__(self):
         self.drop_threshold_pct = float(self.drop_threshold_pct)
