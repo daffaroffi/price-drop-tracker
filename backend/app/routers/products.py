@@ -13,6 +13,7 @@ from ..services.export import to_csv, to_json
 from ..services.filters import list_products as query_products
 from ..services.notifier import send_telegram
 from ..services.pruning import prune_history
+from ..services.summary import history_summary
 from ..services.targets import check_target_reached, describe_target_reached
 
 router = APIRouter(prefix="/api/products", tags=["products"])
@@ -205,6 +206,18 @@ def set_target(product_id: int, payload: TargetIn):
             describe_target_reached(_row_to_out(row), row["current_price"], row["target_price"])
         )
     return {"id": product_id, "target_price": row["target_price"], "target_reached": reached}
+
+
+@router.get("/{product_id}/summary")
+def product_summary(product_id: int):
+    """Return min/max/avg/count for a product's price history."""
+    with db() as conn:
+        exists = conn.execute(
+            "SELECT id FROM products WHERE id=?", (product_id,)
+        ).fetchone()
+    if not exists:
+        raise HTTPException(404, "Product not found")
+    return history_summary(product_id)
 
 
 @router.put("/{product_id}/note", response_model=ProductOut)
