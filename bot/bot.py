@@ -206,6 +206,19 @@ def handle_message(chat_id, text):
             return f"Catatan untuk #{product_id} disimpan."
         return "Gagal menyimpan catatan - pastikan ID benar."
 
+    if cmd == "/prune":
+        m = re.match(r"(\d+)", arg)
+        days = int(m.group(1)) if m else 90
+        try:
+            r = requests.post(
+                f"{API_URL}/api/products/prune?older_than_days={days}", timeout=15
+            )
+            if r.status_code == 200:
+                return f"Riwayat lebih dari {days} hari dibersihkan ({r.json()['deleted_points']} titik)."
+            return "Gagal prune."
+        except Exception:
+            return "Gagal prune - backend tidak merespons."
+
     if cmd == "/archive":
         m = re.match(r"(\d+)", arg)
         if not m:
