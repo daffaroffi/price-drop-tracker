@@ -33,6 +33,7 @@ def cmd_start():
         "/export - unduh daftar produk (JSON)\n"
         "/ping - cek koneksi backend\n"
         "/drop on|off - aktifkan/nonaktifkan notifikasi chat\n"
+        "/prune <hari> - bersihkan riwayat harga lama\n"
         "/untrack <id> - hapus produk dari pantauan\n\n"
         "Kirim link produk, dan saya akan kabari kalau harganya turun."
     )
