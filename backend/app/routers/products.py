@@ -7,6 +7,7 @@ from ..db import db
 from ..models import AffiliateOut, HistoryPoint, NoteIn, ProductIn, ProductOut, TargetIn, TargetOut
 from ..services.affiliate import get_affiliate_url
 from ..services.archive import archive_product, restore_product
+from ..services.cooldown import should_notify
 from ..services.dedupe import should_record
 from ..services.detector import check_drop, describe_drop
 from ..services.export import to_csv, to_json
@@ -112,16 +113,18 @@ def upsert_product(payload: ProductIn):
 
         row = conn.execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone()
 
-    # Notify after the DB transaction closes
+    # Notify after the DB transaction closes (cooldown applies per product)
     if notify_drop:
         pid, new_price, drop_pct = notify_drop
-        product_dict = _row_to_out(row)
-        send_telegram(describe_drop(product_dict, new_price, drop_pct))
+        if should_notify(pid):
+            product_dict = _row_to_out(row)
+            send_telegram(describe_drop(product_dict, new_price, drop_pct))
 
     if notify_target:
         pid, new_price, target = notify_target
-        product_dict = _row_to_out(row)
-        send_telegram(describe_target_reached(product_dict, new_price, target))
+        if should_notify(pid):
+            product_dict = _row_to_out(row)
+            send_telegram(describe_target_reached(product_dict, new_price, target))
 
     return _row_to_out(row)
 
@@ -142,11 +145,15 @@ def list_products(
         page=page,
         page_size=page_size,
     )
+    total_pages = max(1, -(-total // page_size)) if total else 0
     return {
         "products": [_row_to_out(r) for r in rows],
         "total": total,
         "page": page,
         "page_size": page_size,
+        "pages": total_pages,
+        "has_next": page < total_pages,
+        "has_prev": page > 1,
     }
 
 
