@@ -53,15 +53,19 @@ async function api(path, options = {}) {
   return res.json();
 }
 
-function setBadge(count) {
-  chrome.action.setBadgeText({ text: count > 0 ? String(count) : '' });
-  chrome.action.setBadgeBackgroundColor({ color: count > 0 ? '#10b981' : '#334155' });
+function setBadge(count, reachedTargets = 0) {
+  const text = count > 0 ? String(count) : '';
+  const color = reachedTargets > 0 ? '#f59e0b' : (count > 0 ? '#10b981' : '#334155');
+  chrome.action.setBadgeText({ text });
+  chrome.action.setBadgeBackgroundColor({ color });
 }
 
 async function refreshBadge() {
   try {
-    const data = await api('/api/products?page_size=1');
-    setBadge(data.total || 0);
+    const data = await api('/api/products?page_size=200');
+    const products = data.products || [];
+    const reached = products.filter((p) => p.target_price != null && p.target_reached).length;
+    setBadge(data.total || 0, reached);
   } catch (_err) {
     setBadge(0);
   }
