@@ -32,4 +32,12 @@ def test_history_point_contract(client, sample_product):
 
 def test_health_contract(client):
     body = client.get("/health").json()
-    assert {"status", "database", "uptime_seconds"}.issubset(set(body.keys()))
+    assert {"status", "database", "uptime_seconds", "products_tracked"}.issubset(set(body.keys()))
+
+
+def test_pagination_fields(client, sample_product):
+    client.post("/api/products", json=sample_product)
+    body = client.get("/api/products").json()
+    assert body["pages"] == 1
+    assert body["has_next"] is False
+    assert body["has_prev"] is False
