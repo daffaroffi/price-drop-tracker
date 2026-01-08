@@ -219,11 +219,19 @@ async function loadProducts(query, marketplace) {
   statusEl.className = 'status-chip online';
 
   let products = res.products || [];
-  listEl.innerHTML = '';
   if (!products.length) {
     emptyEl.classList.remove('hidden');
+    const sub = document.querySelector('.empty-sub');
+    if (sub) {
+      sub.textContent = q || ($('#market-filter').value)
+        ? 'Tidak ada produk yang cocok dengan filter ini. Coba kata kunci lain.'
+        : 'Buka halaman produk di Shopee atau TikTok Shop, lalu klik tombol "Track price".';
+    }
+    listEl.innerHTML = '';
     return;
   }
+  emptyEl.classList.add('hidden');
+  listEl.innerHTML = '';
   products = sortProducts(products, $('#sort-select').value);
   products.forEach((p) => listEl.appendChild(productCard(p)));
 }
@@ -310,6 +318,14 @@ $('#sort-select').addEventListener('change', () => {
 
 $('#settings-btn').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
+});
+
+// Keyboard shortcut: '/' focuses search
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement !== $('#search-input')) {
+    e.preventDefault();
+    $('#search-input').focus();
+  }
 });
 
 // First-run onboarding
