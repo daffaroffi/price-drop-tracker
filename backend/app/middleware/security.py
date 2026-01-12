@@ -25,15 +25,18 @@ def _client_key(request: Request) -> str:
     return f"ip:{request.client.host if request.client else 'unknown'}"
 
 
-def _is_rate_limited(key: str) -> bool:
+def _hit_window(key: str) -> tuple[bool, int, int]:
+    """Record a hit; return (limited, remaining, reset_in_seconds)."""
     now = time.time()
     window = _hits[key]
     while window and now - window[0] > WINDOW:
         window.popleft()
     if len(window) >= LIMIT:
-        return True
+        remaining = 0
+        reset_in = max(1, int(WINDOW - (now - window[0])) + 1) if window else WINDOW
+        return True, remaining, reset_in
     window.append(now)
-    return False
+    return False, LIMIT - len(window), int(WINDOW - (now - window[0])) if window else WINDOW
 
 
 class SecurityMiddleware(BaseHTTPMiddleware):
@@ -49,10 +52,20 @@ class SecurityMiddleware(BaseHTTPMiddleware):
                 return JSONResponse({"detail": "Invalid API key"}, status_code=401)
 
         key = _client_key(request)
-        if _is_rate_limited(key):
+        limited, remaining, reset_in = _hit_window(key)
+        headers = {
+            "X-RateLimit-Limit": str(LIMIT),
+            "X-RateLimit-Remaining": str(remaining),
+            "X-RateLimit-Reset": str(reset_in),
+        }
+        if limited:
             return JSONResponse(
                 {"detail": f"Rate limit exceeded: {LIMIT} requests per {WINDOW}s"},
                 status_code=429,
+                headers=headers,
             )
 
-        return await call_next(request)
+        response = await call_next(request)
+        for name, value in headers.items():
+            response.headers[name] = value
+        return response
