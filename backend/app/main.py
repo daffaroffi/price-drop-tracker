@@ -1,7 +1,5 @@
 """PriceDrop Tracker — FastAPI backend entrypoint."""
-import logging
 from contextlib import asynccontextmanager
-
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -10,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import init_db
+from .logging_config import configure_logging
 from .middleware.logging import RequestLoggingMiddleware
 from .middleware.security import SecurityMiddleware
 from .routers import products, stats
@@ -18,10 +17,7 @@ from .services.health import health_status
 from .version import __version__
 
 
-logging.basicConfig(
-    level=getattr(logging, settings.log_level.upper(), logging.INFO),
-    format="%(asctime)s %(levelname)s %(name)s %(message)s",
-)
+configure_logging()
 
 
 @asynccontextmanager
@@ -39,6 +35,7 @@ app = FastAPI(
     description="Track product prices on Shopee & TikTok Shop, detect drops, "
                 "and generate affiliate links.",
     lifespan=lifespan,
+    contact={"name": "PriceDrop Tracker", "url": "https://github.com/daffaroffi/price-drop-tracker"},
 )
 
 app.add_middleware(RequestLoggingMiddleware)
@@ -55,16 +52,23 @@ app.add_middleware(
 def root():
     return {
         "app": "PriceDrop Tracker API",
+        "version": __version__,
+        "api_version": 1,
         "docs": "/docs",
         "endpoints": [
             "POST /api/products",
             "GET  /api/products",
             "GET  /api/products/{id}",
             "GET  /api/products/{id}/history",
+            "GET  /api/products/{id}/summary",
             "PUT  /api/products/{id}/target",
-            "DELETE /api/products/{id}/target",
+            "PUT  /api/products/{id}/note",
             "POST /api/products/{id}/affiliate",
+            "POST /api/products/{id}/archive",
+            "POST /api/products/{id}/restore",
+            "POST /api/products/prune",
             "DELETE /api/products/{id}",
+            "GET  /api/stats",
         ],
     }
 
