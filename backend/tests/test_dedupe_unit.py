@@ -5,6 +5,11 @@ from app.services.dedupe import should_record
 
 def setup_module():
     init_db()
+    # Start from a clean slate even if other modules left rows behind
+    with db() as conn:
+        conn.execute("DELETE FROM price_history")
+        conn.execute("DELETE FROM products")
+        conn.execute("DELETE FROM sqlite_sequence")
 
 
 def teardown_function():
@@ -14,11 +19,15 @@ def teardown_function():
         conn.execute("DELETE FROM sqlite_sequence")
 
 
+import uuid
+
+
 def _add_product():
+    """Insert a product with a unique URL (other test modules may leave rows)."""
     with db() as conn:
         cur = conn.execute(
             "INSERT INTO products (url, name, marketplace) VALUES (?, ?, ?)",
-            ("https://shopee.co.id/u-i.1.1", "A", "shopee"),
+            (f"https://shopee.co.id/u-{uuid.uuid4().hex}.1", "A", "shopee"),
         )
         return cur.lastrowid
 
