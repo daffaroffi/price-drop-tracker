@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "PriceDrop Tracker — Shopee & TikTok Shop",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "description": "Track product prices on Shopee & TikTok Shop, get notified on price drops, and generate affiliate links.",
-  "permissions": ["storage", "notifications"],
+  "permissions": ["storage", "notifications", "alarms"],
   "host_permissions": [
     "https://shopee.co.id/*",
     "https://www.tiktok.com/*",
@@ -22,6 +22,7 @@
     }
   },
   "options_page": "popup/settings.html",
+  "minimum_chrome_version": "102",
   "content_scripts": [
     {
       "matches": ["https://shopee.co.id/*"],
