@@ -71,9 +71,18 @@ async function refreshBadge() {
   }
 }
 
+const NOTIFY_COOLDOWN_MS = 24 * 60 * 60 * 1000; // once per product per day
+
 async function notifyDrop(product) {
-  const settings = await getSettings();
   if (!('notifications' in chrome)) return;
+
+  // Cooldown: do not spam the same product every poll cycle
+  const key = `last-notify-${product.id}`;
+  const items = await new Promise((resolve) => chrome.storage.local.get(key, resolve));
+  const last = items[key] || 0;
+  if (Date.now() - last < NOTIFY_COOLDOWN_MS) return;
+  await new Promise((resolve) => chrome.storage.local.set({ [key]: Date.now() }, resolve));
+
   chrome.notifications.create({
     type: 'basic',
     iconUrl: 'icons/icon128.png',
@@ -82,6 +91,29 @@ async function notifyDrop(product) {
     priority: 2,
   });
 }
+
+async function pollAlerts() {
+  try {
+    const settings = await getSettings();
+    const data = await api('/api/products?page_size=200');
+    const products = data.products || [];
+    for (const p of products) {
+      if (p.min_price != null && p.current_price != null
+          && p.current_price < p.min_price * (1 - settings.alertThreshold / 100)) {
+        notifyDrop(p);
+      }
+    }
+    setBadge(products.length);
+  } catch (_err) {
+    // backend offline; keep badge quiet
+  }
+}
+
+// Periodic background polling (every 15 minutes) while Chrome runs
+chrome.alarms.create('pricedrop-poll', { periodInMinutes: 15 });
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === 'pricedrop-poll') pollAlerts();
+});
 
 // Check drops from the backend by listing products with targets/drops
 async function pollAlerts() {
@@ -170,6 +202,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       }
       case 'GET_SETTINGS': {
         return { settings: await getSettings() };
+      }
+      case 'UPDATE_NOTE': {
+        const product = await api(`/api/products/${msg.payload.id}/note`, {
+          method: 'PUT',
+          body: JSON.stringify({ note: msg.payload.note || '' }),
+        });
+        return { ok: true, product };
       }
       default:
         return { error: 'Unknown message type' };
