@@ -96,6 +96,11 @@ function productCard(p) {
     ? `<span class="target-badge ${p.target_reached ? 'reached' : ''}">🎯 ${p.target_reached ? 'tercapai' : fmtRp(p.target_price)}</span>`
     : '';
 
+  const updated = p.updated_at ? new Date(p.updated_at.replace(' ', 'T')) : null;
+  const updatedLabel = updated && !isNaN(updated)
+    ? 'Update terakhir: ' + updated.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+    : '';
+
   card.innerHTML = `
     <div class="card-top">
       ${p.image ? `<img class="thumb" src="${esc(p.image)}" alt="" />` : `<div class="thumb"></div>`}
@@ -113,6 +118,10 @@ function productCard(p) {
       <button class="mini-btn" data-action="history" data-id="${p.id}">Riwayat harga</button>
       <button class="mini-btn" data-action="target" data-id="${p.id}">${p.target_price != null ? 'Ubah target' : 'Set target'}</button>
       <button class="mini-btn primary" data-action="affiliate" data-id="${p.id}">Link affiliate</button>
+    </div>
+    <div class="card-actions">
+      <button class="mini-btn" data-action="copy-url" data-id="${p.id}">Salin URL</button>
+      ${updatedLabel ? `<span class="updated-at">${esc(updatedLabel)}</span>` : ''}
     </div>
     <div class="card-actions danger-row">
       <button class="mini-btn danger" data-action="archive" data-id="${p.id}">Arsipkan</button>
@@ -173,6 +182,13 @@ function productCard(p) {
     const res = await send({ type: 'DELETE_PRODUCT', payload: { id: p.id } });
     if (res && res.ok) loadProducts($('#search-input').value, $('#market-filter').value);
     else e.target.textContent = 'Gagal';
+  });
+
+  card.querySelector('[data-action="copy-url"]').addEventListener('click', async (e) => {
+    await navigator.clipboard.writeText(p.url);
+    const old = e.target.textContent;
+    e.target.textContent = '✓ Disalin!';
+    setTimeout(() => { e.target.textContent = old; }, 1200);
   });
 
   card.querySelector('[data-action="affiliate"]').addEventListener('click', async (e) => {
