@@ -157,6 +157,15 @@ body {
 .mini-btn.danger:hover { background: rgba(244,63,94,.12); }
 .danger-row { margin-top: 6px; }
 .danger-row .mini-btn { flex: 0 1 50%; }
+.updated-at {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+  align-self: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 #sort-select {
   padding: 8px 10px; border-radius: 8px;
   background: var(--panel-2); border: 1px solid var(--border);
