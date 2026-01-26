@@ -10,7 +10,7 @@ from ..services.archive import archive_product, restore_product
 from ..services.cooldown import should_notify
 from ..services.dedupe import should_record
 from ..services.detector import check_drop, describe_drop
-from ..services.export import to_csv, to_json
+from ..services.export import active_products, to_csv, to_json
 from ..services.filters import list_products as query_products
 from ..services.notifier import send_telegram
 from ..services.pruning import prune_history
@@ -297,9 +297,12 @@ def delete_product(product_id: int):
 
 @router.get("/export/{fmt}")
 def export_products(fmt: str):
-    """Export all tracked products as CSV or JSON."""
+    """Export all active (non-archived) products as CSV or JSON."""
     with db() as conn:
-        rows = conn.execute("SELECT * FROM products ORDER BY updated_at DESC").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM products WHERE archived = 0 ORDER BY updated_at DESC"
+        ).fetchall()
+    rows = active_products(rows)
 
     if fmt == "csv":
         return Response(
