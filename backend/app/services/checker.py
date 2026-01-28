@@ -14,11 +14,13 @@ from .fetcher import fetch_price
 log = logging.getLogger("pricedrop.checker")
 
 DEFAULT_INTERVAL_SECONDS = 6 * 60 * 60  # every 6 hours
+MIN_INTERVAL_SECONDS = 60  # never poll faster than once a minute
 
 
 class PriceChecker:
     def __init__(self, interval_seconds: int = DEFAULT_INTERVAL_SECONDS):
-        self.interval = interval_seconds
+        self.interval = max(int(interval_seconds), MIN_INTERVAL_SECONDS)
+        self._consecutive_failures = 0
         self._stop = threading.Event()
         self._thread = None
 
@@ -55,6 +57,7 @@ class PriceChecker:
             return 0
 
         checked = 0
+        failures = 0
         for product in products:
             if self._stop.is_set():
                 break
@@ -62,8 +65,19 @@ class PriceChecker:
             if price is not None:
                 self._record_price(product["id"], price)
                 checked += 1
+                self._consecutive_failures = 0
             else:
-                log.debug("Skip %s: %s", product["url"], error or "no price")
+                failures += 1
+                self._consecutive_failures += 1
+                log.info("Skip %s: %s", product["url"], error or "no price")
+
+        if failures:
+            log.warning(
+                "Check cycle done: %d updated, %d skipped (consecutive failures=%d)",
+                checked,
+                failures,
+                self._consecutive_failures,
+            )
         return checked
 
     def _record_price(self, product_id: int, price: float):
