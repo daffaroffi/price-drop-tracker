@@ -111,23 +111,43 @@ def tiktok_affiliate(product_url: str):
 # --------------------------------------------------------------------------
 
 
+def _field(row, key, default=None):
+    """Read a field from either a dict or a sqlite3.Row safely."""
+    try:
+        return row[key]
+    except (KeyError, IndexError, TypeError):
+        return default
+
+
 def get_affiliate_url(product) -> dict:
-    """Return an affiliate URL for a product row (dict)."""
-    marketplace = product["marketplace"]
-    url = product["url"]
+    """Return an affiliate URL for a product row (dict or sqlite3.Row)."""
+    marketplace = _field(product, "marketplace")
+    url = _field(product, "url")
+    name = _field(product, "name") or ""
 
     if marketplace == "shopee":
         short = shopee_shorten(url)
         if short:
-            return {"url": short, "source": "shopee_api", "note": "Short link dari Shopee AMS Open API"}
+            return {
+                "url": short,
+                "source": "shopee_api",
+                "product": name,
+                "note": "Short link dari Shopee AMS Open API",
+            }
     elif marketplace == "tiktok":
         link = tiktok_affiliate(url)
         if link:
-            return {"url": link, "source": "tiktok_api", "note": "Affiliate link dari TikTok Shop Partner API"}
+            return {
+                "url": link,
+                "source": "tiktok_api",
+                "product": name,
+                "note": "Affiliate link dari TikTok Shop Partner API",
+            }
 
     return {
         "url": url,
         "source": "original",
+        "product": name,
         "note": "API affiliate belum dikonfigurasi — pakai URL produk asli. "
                "Set SHOPEE_APP_ID/SECRET atau TIKTOK_APP_KEY/SECRET di .env.",
     }
