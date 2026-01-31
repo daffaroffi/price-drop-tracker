@@ -19,7 +19,7 @@ import sys
 
 import requests
 
-from commands import cmd_list, cmd_recent, cmd_start, cmd_stats, cmd_top, fmt_rp, parse_target_arg
+from commands import cmd_list, cmd_recent, cmd_settings, cmd_start, cmd_stats, cmd_top, fmt_rp, parse_target_arg
 from state import alerts_enabled, set_alerts
 
 API_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
@@ -77,7 +77,7 @@ def handle_message(chat_id, text):
     cmd = parts[0].lower()
     arg = parts[1] if len(parts) > 1 else ""
 
-    if cmd in ("/start", "/help"):
+    if cmd in ("/start", "/help", "/bantuan"):
         return cmd_start()
 
     if cmd == "/track":
@@ -91,16 +91,27 @@ def handle_message(chat_id, text):
             "current_price": None,
         })
         if data:
-            return (
+            reply_markup = None
+            if url.startswith("http"):
+                reply_markup = {
+                    "inline_keyboard": [[
+                        {"text": "Buka produk", "url": url},
+                    ]]
+                }
+            reply = (
                 f"Produk terdaftar! #{data['id']}\n"
                 f"{data['name']}\n"
                 f"{data['url']}\n\n"
                 "Harga akan tercatat otomatis saat kamu buka halamannya "
                 "pakai ekstensi Chrome."
             )
+            if reply_markup:
+                tg("sendMessage", chat_id=chat_id, text=reply, reply_markup=reply_markup)
+                return None
+            return reply
         return "Gagal mendaftarkan produk. Backend aktif?"
 
-    if cmd == "/list":
+    if cmd in ("/list", "/daftar"):
         data = backend("/api/products")
         if data is None:
             return "Backend tidak merespons."
@@ -136,6 +147,9 @@ def handle_message(chat_id, text):
         if data is None:
             return "Backend tidak merespons."
         return cmd_stats(data.get("products", []))
+
+    if cmd == "/settings":
+        return cmd_settings(alerts_enabled(chat_id), API_URL)
 
     if cmd == "/export":
         try:
@@ -267,7 +281,8 @@ def main():
                 cmd = cb.get("data", "")
                 if chat_id and cmd:
                     reply = handle_message(chat_id, cmd)
-                    tg("sendMessage", chat_id=chat_id, text=reply)
+                    if reply:
+                        tg("sendMessage", chat_id=chat_id, text=reply)
                 continue
 
             msg = upd.get("message", {})
@@ -276,12 +291,13 @@ def main():
             if not text or not chat_id:
                 continue
 
-            if text == "/menu":
+            if text in ("/menu", "/panduan"):
                 send_inline_keyboard(chat_id)
                 continue
 
             reply = handle_message(chat_id, text)
-            tg("sendMessage", chat_id=chat_id, text=reply)
+            if reply:
+                tg("sendMessage", chat_id=chat_id, text=reply)
 
 
 if __name__ == "__main__":
