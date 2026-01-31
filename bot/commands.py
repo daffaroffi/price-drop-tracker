@@ -32,10 +32,23 @@ def cmd_start():
         "/stats - statistik pemantauan\n"
         "/export - unduh daftar produk (JSON)\n"
         "/ping - cek koneksi backend\n"
+        "/settings - lihat pengaturan chat\n"
+        "/menu - tampilkan menu tombol\n"
         "/drop on|off - aktifkan/nonaktifkan notifikasi chat\n"
         "/prune <hari> - bersihkan riwayat harga lama\n"
         "/untrack <id> - hapus produk dari pantauan\n\n"
+        "Alias: /daftar = /list, /bantuan = /help, /panduan = /menu\n\n"
         "Kirim link produk, dan saya akan kabari kalau harganya turun."
+    )
+
+
+def cmd_settings(alerts: bool, backend_url: str) -> str:
+    """Show per-chat configuration summary."""
+    return (
+        "Pengaturan chat:\n"
+        f"- Notifikasi harga turun: {'AKTIF' if alerts else 'NONAKTIF'}\n"
+        f"- Backend: {backend_url}\n\n"
+        "Ubah notifikasi dengan /drop on|off."
     )
 
 
