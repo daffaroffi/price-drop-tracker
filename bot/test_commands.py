@@ -4,7 +4,15 @@ import os
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from commands import cmd_list, cmd_recent, cmd_stats, cmd_start, cmd_top, parse_target_arg  # noqa: E402
+from commands import (  # noqa: E402
+    cmd_list,
+    cmd_recent,
+    cmd_settings,
+    cmd_stats,
+    cmd_start,
+    cmd_top,
+    parse_target_arg,
+)
 
 
 def test_cmd_start_lists_commands():
@@ -12,6 +20,15 @@ def test_cmd_start_lists_commands():
     assert "/track" in text
     assert "/stats" in text
     assert "/export" in text
+    assert "/settings" in text
+    assert "/menu" in text
+
+
+def test_cmd_settings_reflects_alerts_state():
+    out = cmd_settings(True, "http://localhost:8000")
+    assert "AKTIF" in out
+    assert "http://localhost:8000" in out
+    assert "NONAKTIF" in cmd_settings(False, "http://localhost:8000")
 
 
 def test_cmd_list_empty():
