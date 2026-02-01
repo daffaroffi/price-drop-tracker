@@ -151,6 +151,50 @@ def handle_message(chat_id, text):
     if cmd == "/settings":
         return cmd_settings(alerts_enabled(chat_id), API_URL)
 
+    if cmd == "/price":
+        m = re.match(r"(\d+)", arg)
+        if not m:
+            return "Contoh: /price 3"
+        product_id = int(m.group(1))
+        data = backend(f"/api/products/{product_id}")
+        if not data:
+            return "Produk tidak ditemukan."
+        return (
+            f"#{data['id']} {data['name'][:50]}\n"
+            f"Harga sekarang: {fmt_rp(data['current_price'])}\n"
+            f"Min: {fmt_rp(data['min_price'])} | Max: {fmt_rp(data['max_price'])}\n"
+            f"Target: {fmt_rp(data['target_price']) if data.get('target_price') else '—'}"
+        )
+
+    if cmd == "/history":
+        m = re.match(r"(\d+)", arg)
+        if not m:
+            return "Contoh: /history 3"
+        product_id = int(m.group(1))
+        data = backend(f"/api/products/{product_id}/history")
+        if data is None:
+            return "Produk tidak ditemukan atau backend tidak merespons."
+        if not data:
+            return "Belum ada riwayat harga."
+        points = data[-5:]
+        lines = [f"Riwayat harga #{product_id} (5 terakhir):"]
+        for point in points:
+            lines.append(f"{point['date']} - {fmt_rp(point['price'])}")
+        return "\n".join(lines)
+
+    if cmd == "/restore":
+        m = re.match(r"(\d+)", arg)
+        if not m:
+            return "Contoh: /restore 3"
+        product_id = int(m.group(1))
+        try:
+            r = requests.post(f"{API_URL}/api/products/{product_id}/restore", timeout=15)
+            if r.status_code == 200:
+                return f"Produk #{product_id} dikembalikan ke daftar."
+            return f"Produk #{product_id} tidak ditemukan."
+        except Exception:
+            return "Gagal restore - backend aktif?"
+
     if cmd == "/export":
         try:
             r = requests.get(f"{API_URL}/api/products/export/json", timeout=15)
