@@ -37,4 +37,28 @@ document.getElementById('save').addEventListener('click', async () => {
   setTimeout(() => { status.textContent = ''; }, 2000);
 });
 
+document.getElementById('test-conn').addEventListener('click', async () => {
+  const url = document.getElementById('backend-url').value.trim() || DEFAULTS.backendUrl;
+  const apiKey = document.getElementById('api-key').value.trim();
+  const btn = document.getElementById('test-conn');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+  status.textContent = 'Menghubungkan…';
+  try {
+    const headers = {};
+    if (apiKey) headers['X-API-Key'] = apiKey;
+    const res = await fetch(url.replace(/\/$/, '') + '/health', { headers });
+    if (res.ok) {
+      const body = await res.json().catch(() => ({}));
+      status.textContent = `Terhubung! (${body.status || 'ok'}, db ${body.database || '?'})`;
+    } else {
+      status.textContent = `Gagal: HTTP ${res.status}. Cek URL dan API key.`;
+    }
+  } catch (_e) {
+    status.textContent = 'Tidak bisa terhubung ke backend.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 init();
