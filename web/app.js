@@ -197,6 +197,7 @@ async function loadServerInfo() {
     $('#server-info').innerHTML = `
       <dt>Status</dt><dd>${h.status}</dd>
       <dt>Database</dt><dd>${h.database}</dd>
+      <dt>Versi API</dt><dd>${h.version || '—'}</dd>
       <dt>Uptime</dt><dd>${Math.round(h.uptime_seconds / 60)} menit</dd>
       <dt>Total produk</dt><dd>${data.total}</dd>
     `;
