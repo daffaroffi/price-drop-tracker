@@ -30,6 +30,8 @@
       background: var(--blue); color: #062033; font-weight: 800; font-size: 14px; cursor: pointer;
     }
     .save-btn:hover { filter: brightness(1.1); }
+    .save-btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+    .save-btn:disabled { opacity: .6; cursor: wait; }
     .status { margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--green); min-height: 18px; }
     .row { display: flex; gap: 10px; align-items: center; }
     .row input[type="number"] { max-width: 160px; }
@@ -65,7 +67,10 @@
     </div>
   </div>
 
-  <button class="save-btn" id="save">Simpan pengaturan</button>
+  <div class="row">
+    <button class="save-btn" id="save">Simpan pengaturan</button>
+    <button class="save-btn ghost" id="test-conn">Tes koneksi</button>
+  </div>
   <div class="status" id="status"></div>
 
   <script src="settings.js"></script>
