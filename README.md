@@ -16,10 +16,11 @@ Marketplace prices move constantly, especially during flash sales. Instead of re
 - Price history stored per product, with a sparkline chart in the popup and a web dashboard
 - Price drop detection: alert when the price falls more than a configurable threshold below the all-time minimum
 - Price targets per product with reached-target notifications
-- Telegram bot with `/track`, `/list`, `/search`, `/target`, `/stats`, `/archive`, and `/untrack` commands
+- Telegram bot with `/track`, `/list`, `/search`, `/target`, `/stats`, `/price`, `/history`, `/note`, `/archive`, `/restore`, `/prune`, and `/untrack` commands, plus inline menu and Indonesian aliases
 - Affiliate link generation through the official Shopee AMS Open API and TikTok Shop Partner API (falls back to the original URL when credentials are not configured)
-- Product search, marketplace filters, CSV/JSON export, and a web dashboard at `/dashboard`
-- Background price re-checker, optional API-key auth, and rate limiting
+- Product search, marketplace filters, sorting, price targets, notes, archive (soft delete), CSV/JSON export, and a web dashboard at `/dashboard` with price charts
+- Background price re-checker, optional API-key auth, rate limiting with response headers, and structured logging
+- Per-product notification cooldown and retry-with-backoff for Telegram alerts
 - Bilingual docs: [English](README.md) and [Bahasa Indonesia](README-id.md)
 
 ## Architecture
@@ -117,22 +118,25 @@ Without credentials, the "Link affiliate" button returns the original product UR
 | Method | Path | Description |
 |---|---|---|
 | POST | `/api/products` | Create/update a product, record a price point, detect drops |
-| GET | `/api/products` | List tracked products |
+| GET | `/api/products` | List tracked products (search, filter, pagination) |
 | GET | `/api/products/{id}` | Get one product |
-| GET | `/api/products/{id}/history` | Price history |
+| GET | `/api/products/{id}/history` | Price history (with limit) |
+| GET | `/api/products/{id}/summary` | Min/max/avg/count of history |
+| PUT | `/api/products/{id}/target` | Set target price |
+| DELETE | `/api/products/{id}/target` | Clear target price |
+| PUT | `/api/products/{id}/note` | Attach a note to a product |
 | POST | `/api/products/{id}/affiliate` | Generate an affiliate link |
 | POST | `/api/products/{id}/archive` | Archive a product (soft delete) |
 | POST | `/api/products/{id}/restore` | Restore an archived product |
-| PUT | `/api/products/{id}/note` | Attach a note to a product |
+| POST | `/api/products/prune` | Prune old price history |
 | GET | `/api/stats` | Aggregate tracking statistics |
+| GET | `/api/products/export/{fmt}` | Export active products (CSV/JSON) |
 | DELETE | `/api/products/{id}` | Permanently delete a product |
+| GET | `/health` | Health check with version and uptime |
 
 ## Roadmap
 
-- Multiple notification channels (email, Discord)
-- Marketplace expansion (Tokopedia, Lazada)
-- Price history pruning / retention policies
-- Multi-user support
+See [docs/ROADMAP.md](docs/ROADMAP.md) for the full plan — PostgreSQL migration, velocity alerts, multi-marketplace support, PWA dashboard, and more.
 
 ## License
 
