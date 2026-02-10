@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.0] - 2026-08-12
+
+### Ditambahkan
+- Web dashboard admin di `/dashboard` (overview, tabel produk, grafik riwayat harga)
+- Endpoint agregasi statistik `/api/stats`
+- Ringkasan riwayat harga per produk (`/api/products/{id}/summary`)
+- Arsip/restore produk (soft delete) dan filter arsip dari daftar/export
+- Endpoint prune riwayat harga dengan retention window
+- Catatan (note) per produk + endpoint nota
+- Pagination metadata pada listing, rate limit headers, CORS configurable
+- Structured logging (JSON lines) dan retry dengan backoff untuk notifikasi
+- Health check diperkaya (versi, schema version, uptime)
+- Perintah bot baru: /price, /history, /restore, /settings, /prune, /note, /top, /recent
+- Alias bahasa Indonesia pada bot, tombol buka produk, inline menu
+- Ekstensi v1.1: polling alarm 15 menit, cooldown notifikasi, filter marketplace, tema light/dark, sorting, export CSV, tombol arsip/hapus, tes koneksi di pengaturan
+- Suite test diperluas (160+ test backend, 13 test bot)
+
+### Diperbaiki
+- Pruning mempertahankan titik harga terbaru per produk (window function)
+- Ordering riwayat pakai id monotonik (deterministik)
+- Validasi harga negatif ditolak, target price positif
+- Isolasi test dedupe dari modul lain
+- Notifier tidak menelan kegagalan diam-diam — di-retry dengan backoff
+
 ## [0.2.0] - 2026-08-12
 
 ### Ditambahkan
