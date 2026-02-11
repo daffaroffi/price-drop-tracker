@@ -4,10 +4,11 @@ Prevents alert spam: after a drop notification is sent for a product,
 the same product cannot trigger another notification until the cooldown
 window has passed (default 24 hours).
 """
+import os
 import threading
 import time
 
-COOLDOWN_SECONDS = 24 * 60 * 60
+COOLDOWN_SECONDS = int(os.getenv("NOTIFY_COOLDOWN_SECONDS", str(24 * 60 * 60)))
 
 _last_sent = {}
 _lock = threading.Lock()
