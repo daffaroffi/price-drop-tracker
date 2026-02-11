@@ -16,10 +16,11 @@ Harga di marketplace bergerak terus-menerus, terutama saat flash sale. Daripada 
 - Riwayat harga tersimpan per produk, lengkap dengan grafik garis di popup dan web dashboard
 - Deteksi penurunan harga: alert ketika harga turun melebihi ambang batas yang bisa diatur dari harga terendah sepanjang masa
 - Target harga per produk dengan notifikasi saat tercapai
-- Bot Telegram dengan perintah `/track`, `/list`, `/search`, `/target`, `/stats`, `/archive`, dan `/untrack`
+- Bot Telegram dengan perintah `/track`, `/list`, `/search`, `/target`, `/stats`, `/price`, `/history`, `/note`, `/archive`, `/restore`, `/prune`, dan `/untrack`, plus menu inline dan alias bahasa Indonesia
 - Pembuatan link affiliate lewat Shopee AMS Open API dan TikTok Shop Partner API resmi (fallback ke URL asli jika kredensial belum diatur)
-- Pencarian produk, filter marketplace, export CSV/JSON, dan web dashboard di `/dashboard`
-- Background checker harga, autentikasi API key opsional, dan rate limiting
+- Pencarian produk, filter marketplace, sorting, target harga, catatan, arsip (soft delete), export CSV/JSON, dan web dashboard di `/dashboard` dengan grafik harga
+- Background checker harga, autentikasi API key opsional, rate limiting dengan header respons, dan structured logging
+- Cooldown notifikasi per produk dan retry dengan backoff untuk alert Telegram
 - Dokumentasi dua bahasa: [English](README.md) dan [Bahasa Indonesia](README-id.md)
 
 ## Arsitektur
@@ -117,15 +118,21 @@ Tanpa kredensial, tombol "Link affiliate" mengembalikan URL produk asli.
 | Metode | Path | Deskripsi |
 |---|---|---|
 | POST | `/api/products` | Buat/perbarui produk, catat harga, deteksi drop |
-| GET | `/api/products` | Daftar produk yang dipantau |
+| GET | `/api/products` | Daftar produk (search, filter, pagination) |
 | GET | `/api/products/{id}` | Ambil satu produk |
-| GET | `/api/products/{id}/history` | Riwayat harga |
+| GET | `/api/products/{id}/history` | Riwayat harga (dengan limit) |
+| GET | `/api/products/{id}/summary` | Min/max/avg/count riwayat |
+| PUT | `/api/products/{id}/target` | Set target harga |
+| DELETE | `/api/products/{id}/target` | Hapus target harga |
+| PUT | `/api/products/{id}/note` | Tambahkan catatan pada produk |
 | POST | `/api/products/{id}/affiliate` | Buat link affiliate |
 | POST | `/api/products/{id}/archive` | Arsipkan produk (soft delete) |
 | POST | `/api/products/{id}/restore` | Pulihkan produk yang diarsipkan |
-| PUT | `/api/products/{id}/note` | Tambahkan catatan pada produk |
+| POST | `/api/products/prune` | Bersihkan riwayat harga lama |
 | GET | `/api/stats` | Statistik agregat pemantauan |
+| GET | `/api/products/export/{fmt}` | Export produk aktif (CSV/JSON) |
 | DELETE | `/api/products/{id}` | Hapus produk permanen |
+| GET | `/health` | Health check dengan versi dan uptime |
 
 ## Roadmap
 
