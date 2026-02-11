@@ -5,9 +5,11 @@ which can produce many identical consecutive points. Dedupe keeps the
 history meaningful by skipping a new point when it equals the previous
 one recorded within a short window.
 """
+import os
+
 from ..db import db
 
-DEDUPE_WINDOW_SECONDS = 60 * 60  # 1 hour
+DEDUPE_WINDOW_SECONDS = int(os.getenv("DEDUPE_WINDOW_SECONDS", str(60 * 60)))  # 1 hour
 
 
 def should_record(product_id: int, price: float) -> bool:
