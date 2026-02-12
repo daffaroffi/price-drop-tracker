@@ -78,6 +78,16 @@ def health():
     return health_status()
 
 
+@app.get("/api/version")
+def version():
+    """Return the current API version and schema version."""
+    return {
+        "version": __version__,
+        "api_version": 1,
+        "schema_version": health_status().get("schema_version"),
+    }
+
+
 app.include_router(products.router)
 app.include_router(stats.router)
 
