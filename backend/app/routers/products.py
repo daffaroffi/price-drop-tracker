@@ -134,6 +134,7 @@ def list_products(
     search: Optional[str] = Query(None, description="Search by name or URL"),
     marketplace: Optional[str] = Query(None, description="Filter by marketplace"),
     has_target: Optional[bool] = Query(None, description="Only products with a target"),
+    include_archived: bool = Query(False, description="Include archived products"),
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
 ):
@@ -142,6 +143,7 @@ def list_products(
         search=search,
         marketplace=marketplace,
         has_target=has_target,
+        include_archived=include_archived,
         page=page,
         page_size=page_size,
     )
