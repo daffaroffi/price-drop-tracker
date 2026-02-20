@@ -30,6 +30,7 @@ async function loadProducts() {
   const params = {
     search: $('#search').value.trim(),
     marketplace: $('#filter-market').value,
+    include_archived: $('#show-archived').checked,
     page_size: 200,
   };
   try {
@@ -85,8 +86,8 @@ function renderTable() {
   }
 
   body.innerHTML = products.map((p) => `
-    <tr data-id="${p.id}">
-      <td class="name-cell" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</td>
+    <tr data-id="${p.id}" class="${p.archived ? 'archived-row' : ''}">
+      <td class="name-cell" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}${p.archived ? ' <span class="arch-badge">arsip</span>' : ''}</td>
       <td><span class="mark-badge ${p.marketplace}">${escapeHtml(p.marketplace)}</span></td>
       <td class="price">${fmtRp(p.current_price)}</td>
       <td class="muted">${fmtRp(p.min_price)}</td>
@@ -246,6 +247,7 @@ $('#search').addEventListener('input', (e) => {
   searchTimer = setTimeout(loadProducts, 250);
 });
 $('#filter-market').addEventListener('change', loadProducts);
+$('#show-archived').addEventListener('change', loadProducts);
 
 // init
 loadHealth();
