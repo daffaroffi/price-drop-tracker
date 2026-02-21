@@ -217,6 +217,16 @@ def handle_message(chat_id, text):
         except Exception:
             return "Backend tidak bisa dijangkau."
 
+    if cmd == "/version":
+        try:
+            r = requests.get(f"{API_URL}/api/version", timeout=10)
+            if r.status_code == 200:
+                body = r.json()
+                return f"PriceDrop Tracker API v{body.get('version')} (api v{body.get('api_version')})"
+            return f"Backend merespons dengan status {r.status_code}."
+        except Exception:
+            return "Backend tidak bisa dijangkau."
+
     if cmd == "/untrack":
         m = re.match(r"(\d+)", arg)
         if not m:
