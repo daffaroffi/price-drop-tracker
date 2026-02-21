@@ -32,6 +32,7 @@ def cmd_start():
         "/stats - statistik pemantauan\n"
         "/export - unduh daftar produk (JSON)\n"
         "/ping - cek koneksi backend\n"
+        "/version - lihat versi API\n"
         "/price <id> - lihat harga terkini produk\n"
         "/history <id> - riwayat harga terakhir produk\n"
         "/restore <id> - kembalikan produk yang diarsipkan\n"
