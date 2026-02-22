@@ -47,8 +47,13 @@ def get_log_level() -> int:
 def configure_logging() -> None:
     """Configure the root logger once per process."""
     root = logging.getLogger()
-    if root.handlers:
-        return  # already configured (e.g. by uvicorn in production)
+    # Never reconfigure when our own handlers are already installed; also
+    # keep uvicorn's pre-configured root handlers intact but still expose
+    # a JSON formatter on our namespace logger when LOG_FORMAT=json.
+    if any(
+        getattr(h, "pricedrop_configured", False) for h in root.handlers
+    ):
+        return
 
     fmt = os.getenv("LOG_FORMAT", "text")
     if fmt == "json":
@@ -62,8 +67,16 @@ def configure_logging() -> None:
             )
         )
     handler.setLevel(get_log_level())
+    handler.pricedrop_configured = True
     root.addHandler(handler)
     root.setLevel(get_log_level())
     # Keep uvicorn's access log readable but lower noisy third-party logs.
     logging.getLogger("uvicorn.access").setLevel(logging.INFO)
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    # When uvicorn pre-configured handlers, apply the JSON formatter to
+    # our namespace logger so LOG_FORMAT=json still works in production.
+    if fmt == "json":
+        pricedrop_logger = logging.getLogger("pricedrop")
+        if not pricedrop_logger.handlers:
+            pricedrop_logger.handlers = [handler]
+            pricedrop_logger.propagate = False
