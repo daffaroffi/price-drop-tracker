@@ -12,7 +12,7 @@ from ..services.dedupe import should_record
 from ..services.detector import check_drop, describe_drop
 from ..services.export import active_products, to_csv, to_json
 from ..services.filters import list_products as query_products
-from ..services.notifier import send_telegram
+from ..services.notifier import NotifyError, send_telegram
 from ..services.pruning import prune_history
 from ..services.summary import history_summary
 from ..services.targets import check_target_reached, describe_target_reached
@@ -113,18 +113,25 @@ def upsert_product(payload: ProductIn):
 
         row = conn.execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone()
 
-    # Notify after the DB transaction closes (cooldown applies per product)
+    # Notify after the DB transaction closes (cooldown applies per product).
+    # A broken Telegram token must never fail the product upsert.
     if notify_drop:
         pid, new_price, drop_pct = notify_drop
         if should_notify(pid):
             product_dict = _row_to_out(row)
-            send_telegram(describe_drop(product_dict, new_price, drop_pct))
+            try:
+                send_telegram(describe_drop(product_dict, new_price, drop_pct))
+            except NotifyError:
+                pass  # notification failure must not break tracking
 
     if notify_target:
         pid, new_price, target = notify_target
         if should_notify(pid):
             product_dict = _row_to_out(row)
-            send_telegram(describe_target_reached(product_dict, new_price, target))
+            try:
+                send_telegram(describe_target_reached(product_dict, new_price, target))
+            except NotifyError:
+                pass
 
     return _row_to_out(row)
 
@@ -211,9 +218,12 @@ def set_target(product_id: int, payload: TargetIn):
 
     reached = check_target_reached(row["target_price"], row["current_price"])
     if reached:
-        send_telegram(
-            describe_target_reached(_row_to_out(row), row["current_price"], row["target_price"])
-        )
+        try:
+            send_telegram(
+                describe_target_reached(_row_to_out(row), row["current_price"], row["target_price"])
+            )
+        except NotifyError:
+            pass  # notification failure must not fail the request
     return {"id": product_id, "target_price": row["target_price"], "target_reached": reached}
 
 
