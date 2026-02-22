@@ -17,7 +17,10 @@ endpoint kecuali `/health` dan `/docs`. Kirim key via header
 ### Rate limiting
 
 Middleware keamanan membatasi 60 request per 60 detik per klien (IP
-atau API key). Melampaui batas menghasilkan `429 Too Many Requests`.
+atau API key). Melampaui batas menghasilkan `429 Too Many Requests`
+dengan header `X-RateLimit-Limit`, `X-RateLimit-Remaining`, dan
+`X-RateLimit-Reset`. Ambang batas dapat disesuaikan lewat
+`RATE_LIMIT_REQUESTS` dan `RATE_LIMIT_WINDOW_SECONDS`.
 
 ### Parameterized SQL
 
@@ -37,6 +40,9 @@ ke internet, batasi `allow_origins` sesuai domain ekstensi/klien kamu.
 4. Jalankan di balik HTTPS (reverse proxy seperti Caddy/Nginx) di
    production
 5. Update dependensi secara berkala
+6. Set `CORS_ORIGINS` ke daftar domain eksplisit (bukan `*`) saat
+   backend diakses publik
+7. Gunakan `LOG_FORMAT=json` untuk audit log yang mudah diparsing
 
 ## Pelaporan kerentanan
 
