@@ -24,6 +24,11 @@ configure_logging()
 async def lifespan(_app: FastAPI):
     init_db()
     if settings.checker_enabled:
+        # Apply the configured interval (CHECKER_INTERVAL_SECONDS) to the
+        # module-level singleton before starting it.
+        checker.interval = max(
+            int(settings.checker_interval_seconds), checker.MIN_INTERVAL_SECONDS
+        )
         checker.start()
     yield
     checker.stop()
