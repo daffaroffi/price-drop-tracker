@@ -43,7 +43,8 @@ class SecurityMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         # Skip auth/rate-limit for docs and health
         path = request.url.path
-        if path in ("/docs", "/openapi.json", "/health") or path.startswith("/redoc"):
+        # Metadata endpoints are public; everything else needs auth
+        if path in ("/docs", "/openapi.json", "/health", "/api/version") or path.startswith("/redoc"):
             return await call_next(request)
 
         if settings.api_key:
