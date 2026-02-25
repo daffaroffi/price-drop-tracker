@@ -65,3 +65,8 @@ def init_db():
             conn.execute("ALTER TABLE products ADD COLUMN note TEXT DEFAULT ''")
         if "archived" not in cols:
             conn.execute("ALTER TABLE products ADD COLUMN archived INTEGER DEFAULT 0")
+
+        # Track the schema version so health checks can report it
+        row = conn.execute("SELECT version FROM schema_version").fetchone()
+        if row is None:
+            conn.execute("INSERT INTO schema_version (version) VALUES (?)", (SCHEMA_VERSION,))
