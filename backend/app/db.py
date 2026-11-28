@@ -65,6 +65,8 @@ def init_db():
             conn.execute("ALTER TABLE products ADD COLUMN note TEXT DEFAULT ''")
         if "archived" not in cols:
             conn.execute("ALTER TABLE products ADD COLUMN archived INTEGER DEFAULT 0")
+        if "retention_days" not in cols:
+            conn.execute("ALTER TABLE products ADD COLUMN retention_days INTEGER")
 
         # Track the schema version so health checks can report it
         row = conn.execute("SELECT version FROM schema_version").fetchone()
