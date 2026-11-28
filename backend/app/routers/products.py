@@ -10,7 +10,7 @@ from ..services.archive import archive_product, restore_product
 from ..services.cooldown import should_notify
 from ..services.dedupe import should_record
 from ..services.detector import check_drop, describe_drop
-from ..services.export import active_products, to_csv, to_json
+from ..services.export import active_products, filter_by_date_range, to_csv, to_json
 from ..services.filters import list_products as query_products
 from ..services.notifier import NotifyError, send_telegram
 from ..services.pruning import prune_history
@@ -308,13 +308,21 @@ def delete_product(product_id: int):
 
 
 @router.get("/export/{fmt}")
-def export_products(fmt: str):
+def export_products(
+    fmt: str,
+    date_from: Optional[str] = Query(None, description="Only products updated on/after YYYY-MM-DD"),
+    date_to: Optional[str] = Query(None, description="Only products updated on/before YYYY-MM-DD"),
+):
     """Export all active (non-archived) products as CSV or JSON."""
     with db() as conn:
         rows = conn.execute(
             "SELECT * FROM products WHERE archived = 0 ORDER BY updated_at DESC"
         ).fetchall()
     rows = active_products(rows)
+    try:
+        rows = filter_by_date_range(rows, date_from=date_from, date_to=date_to)
+    except ValueError:
+        raise HTTPException(400, "date_from/date_to must be YYYY-MM-DD") from None
 
     if fmt == "csv":
         return Response(
