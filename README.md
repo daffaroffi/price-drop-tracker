@@ -21,6 +21,8 @@ Marketplace prices move constantly, especially during flash sales. Instead of re
 - Product search, marketplace filters, sorting, price targets, notes, archive (soft delete), CSV/JSON export, and a web dashboard at `/dashboard` with price charts
 - Background price re-checker, optional API-key auth, rate limiting with response headers, and structured logging
 - Per-product notification cooldown and retry-with-backoff for Telegram alerts
+- Export date-range filter (`date_from` / `date_to`) on the products export endpoint
+- Per-product retention window (`retention_days`) honoured by history pruning
 - Bilingual docs: [English](README.md) and [Bahasa Indonesia](README-id.md)
 
 ## Architecture

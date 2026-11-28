@@ -21,6 +21,8 @@ Harga di marketplace bergerak terus-menerus, terutama saat flash sale. Daripada 
 - Pencarian produk, filter marketplace, sorting, target harga, catatan, arsip (soft delete), export CSV/JSON, dan web dashboard di `/dashboard` dengan grafik harga
 - Background checker harga, autentikasi API key opsional, rate limiting dengan header respons, dan structured logging
 - Cooldown notifikasi per produk dan retry dengan backoff untuk alert Telegram
+- Filter rentang tanggal pada export produk (`date_from` / `date_to`)
+- Retention window per produk (`retention_days`) yang dihormati saat pruning
 - Dokumentasi dua bahasa: [English](README.md) dan [Bahasa Indonesia](README-id.md)
 
 ## Arsitektur

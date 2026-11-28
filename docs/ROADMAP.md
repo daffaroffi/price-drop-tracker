@@ -8,9 +8,10 @@ Status: version 0.3.0 (2026-08-12)
       multi-instance deployments and larger datasets.
 - [ ] Store price snapshots with timezone-aware timestamps and UTC
       normalization.
-- [ ] Configurable retention policies per product (instead of one global
-      prune window).
-- [ ] Export with date-range filter and scheduled exports (cron/webhook).
+- [x] Configurable retention policies per product (`retention_days` column;
+      the global prune window applies when unset).
+- [x] Export with date-range filter (`date_from` / `date_to`); scheduled
+      exports (cron/webhook) still open.
 
 ## v0.5 — Smarter alerts
 
