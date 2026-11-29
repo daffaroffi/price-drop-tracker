@@ -16,6 +16,7 @@ from ..services.notifier import NotifyError, send_telegram
 from ..services.pruning import prune_history
 from ..services.summary import history_summary
 from ..services.targets import check_target_reached, describe_target_reached
+from ..services.velocity import check_velocity, describe_velocity
 
 router = APIRouter(prefix="/api/products", tags=["products"])
 
@@ -58,6 +59,7 @@ def upsert_product(payload: ProductIn):
     product_id = None
     notify_drop = None
     notify_target = None
+    notify_velocity = None
 
     with db() as conn:
         row = conn.execute(
@@ -101,6 +103,12 @@ def upsert_product(payload: ProductIn):
             if is_drop:
                 notify_drop = (product_id, payload.current_price, drop_pct)
 
+            # Detect a fast drop inside the velocity window
+            if payload.current_price is not None:
+                is_fast, velocity_pct = check_velocity(product_id, payload.current_price)
+                if is_fast:
+                    notify_velocity = (product_id, payload.current_price, velocity_pct)
+
             # Detect target reached against the stored target
             if previous_target is not None and check_target_reached(
                 previous_target, payload.current_price
@@ -121,6 +129,15 @@ def upsert_product(payload: ProductIn):
             product_dict = _row_to_out(row)
             try:
                 send_telegram(describe_drop(product_dict, new_price, drop_pct))
+            except NotifyError:
+                pass  # notification failure must not break tracking
+
+    if notify_velocity:
+        pid, new_price, velocity_pct = notify_velocity
+        if should_notify(pid):
+            product_dict = _row_to_out(row)
+            try:
+                send_telegram(describe_velocity(product_dict, new_price, velocity_pct))
             except NotifyError:
                 pass  # notification failure must not break tracking
 
