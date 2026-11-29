@@ -17,11 +17,12 @@ Status: version 0.3.0 (2026-08-12)
 
 - [ ] Price prediction: linear regression on recent history to flag
       "likely to drop" products before the drop happens.
-- [ ] Velocity alerts: notify when a product drops X% within Y hours.
-- [ ] Per-product alert rules (threshold + cooldown) instead of global
-      settings.
-- [ ] Digest mode: one daily Telegram message summarizing all changes
-      instead of individual notifications.
+- [x] Velocity alerts: notify when a product drops X% within Y hours
+      (`VELOCITY_PCT`, `VELOCITY_HOURS`, `services/velocity.py`).
+- [x] Per-product alert threshold (`alert_threshold_pct`); the cooldown stays
+      per product with the global window.
+- [x] Digest builder summarising the last 24 hours (`services/digest.py`);
+      scheduled delivery still open.
 
 ## v0.6 — Ecosystem
 

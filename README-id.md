@@ -23,6 +23,9 @@ Harga di marketplace bergerak terus-menerus, terutama saat flash sale. Daripada 
 - Cooldown notifikasi per produk dan retry dengan backoff untuk alert Telegram
 - Filter rentang tanggal pada export produk (`date_from` / `date_to`)
 - Retention window per produk (`retention_days`) yang dihormati saat pruning
+- Alert velocity (`services/velocity.py`) saat harga turun `VELOCITY_PCT`% dalam `VELOCITY_HOURS` jam
+- Ambang batas drop per produk (`alert_threshold_pct`)
+- Builder ringkasan harian (`services/digest.py`)
 - Dokumentasi dua bahasa: [English](README.md) dan [Bahasa Indonesia](README-id.md)
 
 ## Arsitektur
