@@ -7,16 +7,18 @@ is detected, a Telegram notification is sent (if the bot is configured).
 from ..config import settings
 
 
-def check_drop(previous_min, new_price):
+def check_drop(previous_min, new_price, threshold_pct=None):
     """Return (is_drop: bool, drop_pct: float).
 
     drop_pct is negative when the price is below the previous min.
+    ``threshold_pct`` overrides the global ``DROP_THRESHOLD_PCT``.
     """
     if previous_min is None or not new_price or previous_min <= 0:
         return False, 0.0
     diff = new_price - previous_min
     pct = (diff / previous_min) * 100
-    return pct < -settings.drop_threshold_pct, pct
+    threshold = settings.drop_threshold_pct if threshold_pct is None else threshold_pct
+    return pct < -threshold, pct
 
 
 def describe_drop(product, new_price, drop_pct):

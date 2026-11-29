@@ -99,7 +99,10 @@ def upsert_product(payload: ProductIn):
             )
 
             # Detect drop against the PREVIOUS min (before this update)
-            is_drop, drop_pct = check_drop(previous_min, payload.current_price)
+            threshold_pct = row["alert_threshold_pct"] if row else None
+            is_drop, drop_pct = check_drop(
+                previous_min, payload.current_price, threshold_pct=threshold_pct
+            )
             if is_drop:
                 notify_drop = (product_id, payload.current_price, drop_pct)
 
