@@ -1,8 +1,0 @@
-@router.get("/export/{fmt}")
-def export_products(fmt: str):
-    """Export all active (non-archived) products as CSV or JSON."""
-    with db() as conn:
-        rows = conn.execute(
-            "SELECT * FROM products WHERE archived = 0 ORDER BY updated_at DESC"
-        ).fetchall()
-    rows = active_products(rows)

@@ -1,6 +1,0 @@
-- Per-product notification cooldown and retry-with-backoff for Telegram alerts
-- Export date-range filter (`date_from` / `date_to`) on the products export endpoint
-- Per-product retention window (`retention_days`) honoured by history pruning
-- Velocity alerts when a price drops `VELOCITY_PCT`% within `VELOCITY_HOURS` hours
-- Per-product drop threshold (`alert_threshold_pct`) overriding the global setting
-- Daily digest builder summarising the last 24 hours of price changes

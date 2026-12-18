@@ -1,9 +1,0 @@
-# Changelog
-
-## [Unreleased]
-
-### Ditambahkan
-- Filter rentang tanggal pada export produk (`date_from` / `date_to`)
-- Retention window per produk (`retention_days`) yang dihormati saat pruning
-
-## [0.3.0] - 2026-08-12

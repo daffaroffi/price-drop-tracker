@@ -1,2 +1,0 @@
-    if notify_target:
-        pid, new_price, target = notify_target

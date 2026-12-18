@@ -1,4 +1,0 @@
-        if "retention_days" not in cols:
-            conn.execute("ALTER TABLE products ADD COLUMN retention_days INTEGER")
-        if "alert_threshold_pct" not in cols:
-            conn.execute("ALTER TABLE products ADD COLUMN alert_threshold_pct REAL")

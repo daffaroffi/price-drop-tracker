@@ -1,3 +1,0 @@
-- Cooldown notifikasi per produk dan retry dengan backoff untuk alert Telegram
-- Filter rentang tanggal pada export produk (`date_from` / `date_to`)
-- Retention window per produk (`retention_days`) yang dihormati saat pruning

@@ -1,3 +1,0 @@
-- [ ] Configurable retention policies per product (instead of one global
-      prune window).
-- [ ] Export with date-range filter and scheduled exports (cron/webhook).
