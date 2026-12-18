@@ -1,0 +1,3 @@
+    notify_drop = None
+    notify_target = None
+    notify_velocity = None

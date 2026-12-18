@@ -1,0 +1,100 @@
+{
+  "branch": "main",
+  "test_cmd": "cd backend && python -m pytest -q tests/test_pruning.py tests/test_pruning_product.py tests/test_export.py tests/test_export_range.py tests/test_export_range_api.py tests/test_detector.py tests/test_velocity.py tests/test_velocity_api.py tests/test_alert_threshold.py tests/test_digest.py",
+  "author": {
+    "name": "Muhammad Daffa Roffi",
+    "email": "gopix9262@gmail.com"
+  },
+  "commits": [
+    {
+      "date": "2026-11-28T03:10:00Z",
+      "message": "feat: add date-range filter helper for product exports",
+      "ops": [
+        { "op": "replace", "path": "backend/app/services/export.py", "src": ".seed/files/export_import.old", "dst": ".seed/files/export_import.new" },
+        { "op": "append", "path": "backend/app/services/export.py", "from": ".seed/files/export_append.frag" },
+        { "op": "write", "path": "backend/tests/test_export_range.py", "from": ".seed/files/test_export_range.py" }
+      ]
+    },
+    {
+      "date": "2026-11-28T05:20:00Z",
+      "message": "feat: accept date_from/date_to on the export endpoint",
+      "ops": [
+        { "op": "replace", "path": "backend/app/routers/products.py", "src": ".seed/files/router_export_import.old", "dst": ".seed/files/router_export_import.new" },
+        { "op": "replace", "path": "backend/app/routers/products.py", "src": ".seed/files/router_export_fn.old", "dst": ".seed/files/router_export_fn.new" },
+        { "op": "write", "path": "backend/tests/test_export_range_api.py", "from": ".seed/files/test_export_range_api.py" }
+      ]
+    },
+    {
+      "date": "2026-11-28T07:05:00Z",
+      "message": "feat: add per-product retention_days column",
+      "ops": [
+        { "op": "replace", "path": "backend/app/db.py", "src": ".seed/files/db_retention.old", "dst": ".seed/files/db_retention.new" }
+      ]
+    },
+    {
+      "date": "2026-11-28T08:45:00Z",
+      "message": "feat: honour per-product retention in history pruning",
+      "ops": [
+        { "op": "write", "path": "backend/app/services/pruning.py", "from": ".seed/files/pruning.py" },
+        { "op": "write", "path": "backend/tests/test_pruning_product.py", "from": ".seed/files/test_pruning_product.py" }
+      ]
+    },
+    {
+      "date": "2026-11-28T10:30:00Z",
+      "message": "docs: date-range export and per-product retention",
+      "ops": [
+        { "op": "replace", "path": "README.md", "src": ".seed/files/readme_28.old", "dst": ".seed/files/readme_28.new" },
+        { "op": "replace", "path": "README-id.md", "src": ".seed/files/readmeid_28.old", "dst": ".seed/files/readmeid_28.new" },
+        { "op": "replace", "path": "CHANGELOG.md", "src": ".seed/files/changelog_28.old", "dst": ".seed/files/changelog_28.new" },
+        { "op": "replace", "path": "docs/ROADMAP.md", "src": ".seed/files/roadmap_28.old", "dst": ".seed/files/roadmap_28.new" }
+      ]
+    },
+    {
+      "date": "2026-11-29T04:05:00Z",
+      "message": "feat: add velocity alert detection service",
+      "ops": [
+        { "op": "write", "path": "backend/app/services/velocity.py", "from": ".seed/files/velocity.py" },
+        { "op": "write", "path": "backend/tests/test_velocity.py", "from": ".seed/files/test_velocity.py" }
+      ]
+    },
+    {
+      "date": "2026-11-29T06:20:00Z",
+      "message": "feat: fire velocity alerts on product upsert",
+      "ops": [
+        { "op": "replace", "path": "backend/app/routers/products.py", "src": ".seed/files/router_vel_import.old", "dst": ".seed/files/router_vel_import.new" },
+        { "op": "replace", "path": "backend/app/routers/products.py", "src": ".seed/files/router_vel_init.old", "dst": ".seed/files/router_vel_init.new" },
+        { "op": "replace", "path": "backend/app/routers/products.py", "src": ".seed/files/router_vel_detect.old", "dst": ".seed/files/router_vel_detect.new" },
+        { "op": "replace", "path": "backend/app/routers/products.py", "src": ".seed/files/router_vel_notify.old", "dst": ".seed/files/router_vel_notify.new" },
+        { "op": "write", "path": "backend/tests/test_velocity_api.py", "from": ".seed/files/test_velocity_api.py" }
+      ]
+    },
+    {
+      "date": "2026-11-29T08:00:00Z",
+      "message": "feat: per-product drop threshold (alert_threshold_pct)",
+      "ops": [
+        { "op": "replace", "path": "backend/app/db.py", "src": ".seed/files/db_threshold.old", "dst": ".seed/files/db_threshold.new" },
+        { "op": "replace", "path": "backend/app/services/detector.py", "src": ".seed/files/detector.old", "dst": ".seed/files/detector.new" },
+        { "op": "replace", "path": "backend/app/routers/products.py", "src": ".seed/files/router_threshold.old", "dst": ".seed/files/router_threshold.new" },
+        { "op": "write", "path": "backend/tests/test_alert_threshold.py", "from": ".seed/files/test_alert_threshold.py" }
+      ]
+    },
+    {
+      "date": "2026-11-29T09:45:00Z",
+      "message": "feat: add daily digest builder service",
+      "ops": [
+        { "op": "write", "path": "backend/app/services/digest.py", "from": ".seed/files/digest.py" },
+        { "op": "write", "path": "backend/tests/test_digest.py", "from": ".seed/files/test_digest.py" }
+      ]
+    },
+    {
+      "date": "2026-11-29T11:30:00Z",
+      "message": "docs: velocity alerts, per-product thresholds and digest",
+      "ops": [
+        { "op": "replace", "path": "README.md", "src": ".seed/files/readme_29.old", "dst": ".seed/files/readme_29.new" },
+        { "op": "replace", "path": "README-id.md", "src": ".seed/files/readmeid_29.old", "dst": ".seed/files/readmeid_29.new" },
+        { "op": "replace", "path": "CHANGELOG.md", "src": ".seed/files/changelog_29.old", "dst": ".seed/files/changelog_29.new" },
+        { "op": "replace", "path": "docs/ROADMAP.md", "src": ".seed/files/roadmap_29.old", "dst": ".seed/files/roadmap_29.new" }
+      ]
+    }
+  ]
+}

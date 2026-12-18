@@ -1,0 +1,4 @@
+            # Detect drop against the PREVIOUS min (before this update)
+            is_drop, drop_pct = check_drop(previous_min, payload.current_price)
+            if is_drop:
+                notify_drop = (product_id, payload.current_price, drop_pct)

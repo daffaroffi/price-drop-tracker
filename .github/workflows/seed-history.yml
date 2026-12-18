@@ -1,0 +1,27 @@
+name: seed-history
+
+on:
+  push:
+    paths:
+      - ".seed/plan.json"
+
+permissions:
+  contents: write
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    env:
+      CHECKER_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: |
+          pip install -q -r backend/requirements.txt -r backend/requirements-dev.txt
+      - name: Apply backdated commits
+        run: python3 .seed/apply.py

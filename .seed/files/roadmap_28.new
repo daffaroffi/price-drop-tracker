@@ -1,0 +1,4 @@
+- [x] Configurable retention policies per product (`retention_days` column;
+      the global prune window applies when unset).
+- [x] Export with date-range filter (`date_from` / `date_to`); scheduled
+      exports (cron/webhook) still open.

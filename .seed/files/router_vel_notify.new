@@ -1,0 +1,11 @@
+    if notify_velocity:
+        pid, new_price, velocity_pct = notify_velocity
+        if should_notify(pid):
+            product_dict = _row_to_out(row)
+            try:
+                send_telegram(describe_velocity(product_dict, new_price, velocity_pct))
+            except NotifyError:
+                pass  # notification failure must not break tracking
+
+    if notify_target:
+        pid, new_price, target = notify_target

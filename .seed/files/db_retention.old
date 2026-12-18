@@ -1,0 +1,2 @@
+        if "archived" not in cols:
+            conn.execute("ALTER TABLE products ADD COLUMN archived INTEGER DEFAULT 0")

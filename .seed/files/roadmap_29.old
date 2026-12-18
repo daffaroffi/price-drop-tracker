@@ -1,0 +1,5 @@
+- [ ] Velocity alerts: notify when a product drops X% within Y hours.
+- [ ] Per-product alert rules (threshold + cooldown) instead of global
+      settings.
+- [ ] Digest mode: one daily Telegram message summarizing all changes
+      instead of individual notifications.

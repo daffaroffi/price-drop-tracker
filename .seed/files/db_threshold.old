@@ -1,0 +1,2 @@
+        if "retention_days" not in cols:
+            conn.execute("ALTER TABLE products ADD COLUMN retention_days INTEGER")

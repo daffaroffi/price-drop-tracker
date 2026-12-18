@@ -1,0 +1,10 @@
+def check_drop(previous_min, new_price):
+    """Return (is_drop: bool, drop_pct: float).
+
+    drop_pct is negative when the price is below the previous min.
+    """
+    if previous_min is None or not new_price or previous_min <= 0:
+        return False, 0.0
+    diff = new_price - previous_min
+    pct = (diff / previous_min) * 100
+    return pct < -settings.drop_threshold_pct, pct
